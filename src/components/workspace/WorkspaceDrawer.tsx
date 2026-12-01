@@ -9,6 +9,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 import { useChatUI } from '@/contexts/ChatUIContext';
 import { useWorkspaceEditor } from '@/hooks/workspace/useWorkspaceEditor';
+import { useWorkspaceFileRename } from '@/hooks/workspace/useWorkspaceFileRename';
 import CodeViewer from './CodeViewer';
 import WorkspaceFileSelector from './WorkspaceFileSelector';
 import WorkspaceEditor from './WorkspaceEditor';
@@ -84,6 +85,9 @@ export default React.memo(function WorkspaceDrawer({
     onSelectFile,
   });
 
+  const { renamingFileId, renameError, startRename, cancelRename, submitRename } =
+    useWorkspaceFileRename({ files, onUpdateFile });
+
   const isCodeView = Boolean(
     activeFile && !isEditing && activeFile.content && (!isMarkdown || markdownViewMode === 'source')
   );
@@ -117,6 +121,11 @@ export default React.memo(function WorkspaceDrawer({
                   activeFile={activeFile}
                   onSelectFile={handleSelectFile}
                   onCreateNewClick={handleOpenCreateNew}
+                  renamingFileId={renamingFileId}
+                  renameError={renameError}
+                  onStartRename={startRename}
+                  onSubmitRename={submitRename}
+                  onCancelRename={cancelRename}
                 />
 
                 <div className="flex items-center gap-2 shrink-0">
