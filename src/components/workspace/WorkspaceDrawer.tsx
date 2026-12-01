@@ -52,8 +52,6 @@ export default React.memo(function WorkspaceDrawer({
 
   const {
     isEditing,
-    fileName,
-    setFileName,
     contentValue,
     setContentValue,
     isCreatingNew,
@@ -204,7 +202,7 @@ export default React.memo(function WorkspaceDrawer({
               {/* Drawer Content Body */}
               <div
                 className={`flex-1 overflow-y-auto overscroll-y-contain [transform:translateZ(0)] ${
-                  isCodeView ? 'py-4 sm:py-6 px-0' : 'p-4 sm:p-6'
+                  isCodeView || isEditing ? 'py-4 sm:py-6 px-0' : 'p-4 sm:p-6'
                 }`}
               >
                 {!activeFile ? (
@@ -212,9 +210,8 @@ export default React.memo(function WorkspaceDrawer({
                 ) : isEditing ? (
                   <WorkspaceEditor
                     key={activeFile.id}
-                    fileName={fileName}
+                    fileName={activeFile.name}
                     contentValue={contentValue}
-                    onFileNameChange={setFileName}
                     onContentChange={setContentValue}
                   />
                 ) : !activeFile.content ? (
