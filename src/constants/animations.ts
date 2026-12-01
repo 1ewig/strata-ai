@@ -6,16 +6,33 @@ import type { Variants, Transition } from 'motion/react';
  */
 export const EASING_ARCHITECTURAL = [0.16, 1, 0.3, 1] as const;
 
+export const WORK_GROUP_STAGGER_STEP_S = 0.045;
+export const WORK_GROUP_STAGGER_CAP_S = 0.27;
+
+/**
+ * Subtle capped stagger delay (in seconds) for items revealed together inside a WorkGroupCard.
+ * Capped so multi-tool turns still finish settling quickly.
+ */
+export function getWorkGroupStaggerDelay(index: number): number {
+  if (index <= 0) return 0;
+  return Math.min(index * WORK_GROUP_STAGGER_STEP_S, WORK_GROUP_STAGGER_CAP_S);
+}
+
 /**
  * Tool card entrance transition (opacity + deblur bloom).
+ * Accepts an optional `custom` delay in seconds for staggered work groups.
  */
 export const toolEntranceVariants: Variants = {
   hidden: { opacity: 0, filter: 'blur(4px)' },
-  visible: {
+  visible: (delay = 0) => ({
     opacity: 1,
     filter: 'blur(0px)',
-    transition: { duration: 0.65, ease: EASING_ARCHITECTURAL },
-  },
+    transition: {
+      duration: 0.65,
+      delay: typeof delay === 'number' ? delay : 0,
+      ease: EASING_ARCHITECTURAL,
+    },
+  }),
 };
 
 /**
