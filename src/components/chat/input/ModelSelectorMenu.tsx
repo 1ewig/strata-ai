@@ -17,6 +17,8 @@ interface ModelSelectorMenuProps {
   id?: string;
   className?: string;
   disabled?: boolean;
+  /** Named model + effort trigger. When false, render the compact gear icon. */
+  labeled?: boolean;
 }
 
 /**
@@ -33,6 +35,7 @@ export default function ModelSelectorMenu({
   id,
   className = '',
   disabled = false,
+  labeled = false,
 }: ModelSelectorMenuProps) {
   const {
     isOpen,
@@ -77,7 +80,7 @@ export default function ModelSelectorMenu({
 
   return (
     <div ref={menuRef} className={`relative inline-block text-left ${className}`}>
-      {/* TRIGGER BUTTON: Gear icon on mobile, Model name pill + effort badge + chevron on tablet/desktop */}
+      {/* TRIGGER: gear when compact on mobile, labeled model name otherwise */}
       <button
         type="button"
         id={id || 'chat-model-selector-btn'}
@@ -90,7 +93,9 @@ export default function ModelSelectorMenu({
             : `Model: ${currentModel?.label || 'Model'}${effortLabel ? ` (${effortLabel} effort)` : ''}`
         }
         onClick={toggleMenu}
-        className={`h-8 w-8 sm:w-auto sm:px-2.5 rounded-full shrink-0 transition-all duration-150 focus:outline-none flex items-center justify-center gap-1.5 border border-transparent select-none ${
+        className={`h-8 rounded-full shrink-0 transition-all duration-150 focus:outline-none flex items-center justify-center gap-1.5 border border-transparent select-none ${
+          labeled ? 'w-auto px-2.5' : 'w-8'
+        } ${
           disabled
             ? 'text-text-muted opacity-40 cursor-not-allowed'
             : isOpen
@@ -98,8 +103,31 @@ export default function ModelSelectorMenu({
               : 'group text-text-primary hover:bg-surface-hover active:scale-95 cursor-pointer'
         }`}
       >
-        {/* Mobile View: Gear Icon */}
-        <div className="sm:hidden flex items-center justify-center">
+        {labeled ? (
+          <span className="flex items-center gap-1.5">
+            <span
+              className={`text-caption font-semibold truncate max-w-[7.5rem] sm:max-w-[120px] md:max-w-[160px] lg:max-w-[200px] ${
+                disabled ? 'text-text-muted' : 'text-text-primary'
+              }`}
+            >
+              {currentModel?.label || 'Model'}
+            </span>
+            {effortLabel && (
+              <span className="text-caption font-medium text-text-muted capitalize shrink-0">
+                {effortLabel}
+              </span>
+            )}
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-text-muted shrink-0 transition-transform duration-200 ${
+                disabled
+                  ? ''
+                  : isOpen
+                    ? 'rotate-180 text-text-primary'
+                    : 'group-hover:text-text-primary'
+              }`}
+            />
+          </span>
+        ) : (
           <Settings
             className={`w-4 h-4 transition-transform duration-200 ${
               disabled
@@ -109,32 +137,7 @@ export default function ModelSelectorMenu({
                   : 'text-text-muted group-hover:text-primary'
             }`}
           />
-        </div>
-
-        {/* Desktop/Tablet View: Model Name + Effort Label + Chevron */}
-        <div className="hidden sm:flex items-center gap-1.5">
-          <span
-            className={`text-caption font-semibold truncate max-w-[120px] md:max-w-[160px] lg:max-w-[200px] ${
-              disabled ? 'text-text-muted' : 'text-text-primary'
-            }`}
-          >
-            {currentModel?.label || 'Model'}
-          </span>
-          {effortLabel && (
-            <span className="text-caption font-medium text-text-muted capitalize shrink-0">
-              {effortLabel}
-            </span>
-          )}
-          <ChevronDown
-            className={`w-3.5 h-3.5 text-text-muted shrink-0 transition-transform duration-200 ${
-              disabled
-                ? ''
-                : isOpen
-                  ? 'rotate-180 text-text-primary'
-                  : 'group-hover:text-text-primary'
-            }`}
-          />
-        </div>
+        )}
       </button>
 
       {/* MOBILE: bottom sheet / DESKTOP: popover menu */}

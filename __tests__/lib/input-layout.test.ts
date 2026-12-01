@@ -57,6 +57,41 @@ describe('computeNextExpandedState', () => {
     ).toBe(false);
   });
 
+  it('stays expanded while the composer is held even if the value is empty', () => {
+    expect(
+      computeNextExpandedState(
+        makeInput({
+          isCurrentlyExpanded: true,
+          value: '',
+          isComposerHeld: true,
+          measuredTextWidth: 0,
+          compactInnerWidth: 300,
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it('collapses an empty field when the composer is not held', () => {
+    expect(
+      computeNextExpandedState(
+        makeInput({
+          isCurrentlyExpanded: true,
+          value: '',
+          isComposerHeld: false,
+        }),
+      ),
+    ).toBe(false);
+  });
+
+  it('still expands for attachments and newlines while the composer is held', () => {
+    expect(
+      computeNextExpandedState(makeInput({ value: '', isComposerHeld: true, hasAttachments: true })),
+    ).toBe(true);
+    expect(
+      computeNextExpandedState(makeInput({ value: 'line 1\nline 2', isComposerHeld: true })),
+    ).toBe(true);
+  });
+
   it('applies hysteresis when expanded so boundary text does not oscillate', () => {
     const compactWidth = 300;
     const boundaryWidth = compactWidth * COLLAPSE_HYSTERESIS_RATIO + 5;

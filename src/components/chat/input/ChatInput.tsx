@@ -53,6 +53,8 @@ export default React.memo(function ChatInput({
     leftSlotRef,
     rightSlotRef,
     isExpanded,
+    labeledModelTrigger,
+    handleTextareaFocus,
     inputValue,
     placeholder,
     attachedImages,
@@ -183,6 +185,7 @@ export default React.memo(function ChatInput({
             charLimit={MAX_MESSAGE_CHARS}
             onChange={handleInput}
             onKeyDown={handleKeyDown}
+            onFocus={handleTextareaFocus}
             textareaRef={textareaRef}
           />
         </div>
@@ -216,6 +219,7 @@ export default React.memo(function ChatInput({
             onModelSelect={onModelSelect}
             onThinkingLevelChange={onThinkingLevelChange}
             isLoading={isLoading}
+            labeled={labeledModelTrigger}
             isCompacting={isCompacting}
             onStop={onStop}
             hasContent={hasContent}
