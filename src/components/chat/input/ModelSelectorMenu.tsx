@@ -93,13 +93,13 @@ export default function ModelSelectorMenu({
             : `Model: ${currentModel?.label || 'Model'}${effortLabel ? ` (${effortLabel} effort)` : ''}`
         }
         onClick={toggleMenu}
-        className={`h-8 rounded-full shrink-0 transition-all duration-150 focus:outline-none flex items-center justify-center gap-1.5 border border-transparent select-none ${
+        className={`h-8 rounded-full shrink-0 transition-all duration-150 outline-none focus:outline-none flex items-center justify-center gap-1.5 border border-transparent select-none ${
           labeled ? 'w-auto px-2.5' : 'w-8'
         } ${
           disabled
             ? 'text-text-muted opacity-40 cursor-not-allowed'
             : isOpen
-              ? 'group bg-surface-hover text-text-bright ring-2 ring-primary/20 cursor-pointer'
+              ? 'group bg-surface-hover text-text-bright cursor-pointer'
               : 'group text-text-primary hover:bg-surface-hover active:scale-95 cursor-pointer'
         }`}
       >
