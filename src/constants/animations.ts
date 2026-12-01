@@ -7,15 +7,14 @@ import type { Variants, Transition } from 'motion/react';
 export const EASING_ARCHITECTURAL = [0.16, 1, 0.3, 1] as const;
 
 /**
- * Tool card entrance transition (subtle Z-axis scale + deblur bloom).
+ * Tool card entrance transition (opacity + deblur bloom).
  */
 export const toolEntranceVariants: Variants = {
-  hidden: { opacity: 0, scale: 1.04, filter: 'blur(4px)' },
+  hidden: { opacity: 0, filter: 'blur(4px)' },
   visible: {
     opacity: 1,
-    scale: 1,
     filter: 'blur(0px)',
-    transition: { duration: 0.28, ease: EASING_ARCHITECTURAL },
+    transition: { duration: 0.65, ease: EASING_ARCHITECTURAL },
   },
 };
 
