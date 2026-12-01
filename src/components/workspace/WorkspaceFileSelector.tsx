@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, FileText, FileCode2, Plus } from 'lucide-react';
+import { ChevronDown, FileText, FileCode2, Plus, Edit3 } from 'lucide-react';
 import { WorkspaceFile } from '@/lib/db/schemas';
 import { MAX_FILES_PER_WORKSPACE } from '@/lib/limits';
 import { isMarkdownFile } from '@/lib/code/languages';
@@ -11,17 +11,19 @@ interface WorkspaceFileSelectorProps {
   activeFile: WorkspaceFile | null;
   onSelectFile: (fileId: string) => void;
   onCreateNewClick: () => void;
+  onStartRename: (fileId: string) => void;
 }
 
 /**
- * Dropdown selector for switching workspace files, showing active file status
- * and the "Create New File" trigger.
+ * Dropdown selector for switching workspace files, showing active file status,
+ * an always-visible rename button per file, and the "Create New File" trigger.
  */
 export default React.memo(function WorkspaceFileSelector({
   files,
   activeFile,
   onSelectFile,
   onCreateNewClick,
+  onStartRename,
 }: WorkspaceFileSelectorProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -79,19 +81,22 @@ export default React.memo(function WorkspaceFileSelector({
             {files.map((f) => {
               const isActive = f.id === activeFile?.id;
               const isMd = isMarkdownFile(f.name, f.language);
+
               return (
-                <button
+                <div
                   key={f.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectFile(f.id);
-                    setIsDropdownOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 flex items-center justify-between active:scale-[0.99] transition-all duration-150 cursor-pointer ${
+                  className={`flex items-center transition-all duration-150 ${
                     isActive ? 'bg-primary-soft text-primary font-semibold' : 'text-text-primary hover:bg-surface-hover'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 truncate min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectFile(f.id);
+                      setIsDropdownOpen(false);
+                    }}
+                    className="flex-1 min-w-0 text-left pl-3 pr-1 py-2 flex items-center gap-2.5 active:scale-[0.99] transition-all duration-150 cursor-pointer"
+                  >
                     {isMd ? (
                       <FileText
                         className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-primary' : 'text-text-muted'}`}
@@ -102,8 +107,20 @@ export default React.memo(function WorkspaceFileSelector({
                       />
                     )}
                     <span className="truncate">{f.name}</span>
-                  </div>
-                </button>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsDropdownOpen(false);
+                      onStartRename(f.id);
+                    }}
+                    className="p-1.5 mr-1.5 shrink-0 text-text-muted hover:text-text-primary hover:bg-surface-elevated active:scale-90 rounded-lg transition-all duration-150 cursor-pointer"
+                    title={`Rename ${f.name}`}
+                    aria-label={`Rename ${f.name}`}
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               );
             })}
           </div>

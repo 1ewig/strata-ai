@@ -1,21 +1,15 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import Link from 'next/link';
 import type { authClient } from '@/lib/auth/client';
-import {
-  LogOut,
-  LogIn,
-  Loader2,
-  ChevronUp,
-  Sun,
-  Moon,
-  User as UserIcon,
-} from 'lucide-react';
+import { ChevronUp, User as UserIcon } from 'lucide-react';
 import { QUOTA_5H_LIMIT, QUOTA_WEEK_LIMIT } from '@/lib/limits';
 import { useRateLimit } from '@/contexts/RateLimitContext';
 import { useClickOutside } from '@/hooks/common/useClickOutside';
+import { useIsMobile } from '@/hooks/common/useMediaQuery';
+import BottomSheet from '@/components/ui/BottomSheet';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import AccountMenuPanel, { type AccountQuotaView } from './AccountMenuPanel';
 
 type Session = typeof authClient.$Infer.Session;
 
@@ -34,7 +28,8 @@ export interface AccountMenuProps {
 
 /**
  * Unified account menu for the sidebar footer.
- * Features an account bar trigger that opens a floating dropup containing:
+ * Features an account bar trigger that opens a floating dropup (a bottom sheet on mobile)
+ * containing:
  * 1. Account profile details
  * 2. Usage quota status (5-hour and 7-day windows + reset countdown)
  * 3. Theme switch (Light / Dark segmented control)
@@ -52,9 +47,12 @@ export default function AccountMenu({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const isMobile = useIsMobile();
 
-  // Close dropup when clicking outside or pressing Escape
-  useClickOutside(containerRef, () => setIsOpen(false), { triggerRef, enabled: isOpen });
+  const closeMenu = () => setIsOpen(false);
+
+  // Close dropup when clicking outside or pressing Escape (the mobile sheet handles its own dismissal)
+  useClickOutside(containerRef, closeMenu, { triggerRef, enabled: isOpen && !isMobile });
 
   const { rateLimitData, isQuotaExhausted } = useRateLimit();
 
@@ -63,7 +61,7 @@ export default function AccountMenu({
   const initial = displayName.charAt(0).toUpperCase();
 
   const handleSignOutClick = () => {
-    setIsOpen(false);
+    closeMenu();
     setShowSignOutConfirm(true);
   };
 
@@ -72,171 +70,48 @@ export default function AccountMenu({
     setShowSignOutConfirm(false);
   };
 
-  const remaining5h = rateLimitData?.remaining5h ?? QUOTA_5H_LIMIT;
-  const remainingWeek = rateLimitData?.remainingWeek ?? QUOTA_WEEK_LIMIT;
+  const quota: AccountQuotaView | null = rateLimitData
+    ? {
+        remaining5h: rateLimitData.remaining5h ?? QUOTA_5H_LIMIT,
+        remainingWeek: rateLimitData.remainingWeek ?? QUOTA_WEEK_LIMIT,
+        retryAfter: rateLimitData.retryAfter,
+        isExhausted: isQuotaExhausted,
+      }
+    : null;
 
-  const quotaColorClass = isQuotaExhausted || remaining5h === 0
-    ? 'text-danger'
-    : remaining5h <= 2
-      ? 'text-warning'
-      : 'text-primary';
+  const renderPanel = (touch: boolean) => (
+    <AccountMenuPanel
+      user={user}
+      displayName={displayName}
+      initial={initial}
+      quota={quota}
+      isSigningOut={isSigningOut}
+      isDark={isDark}
+      onToggleTheme={onToggleTheme}
+      onSignOutClick={handleSignOutClick}
+      onSignInClick={closeMenu}
+      touch={touch}
+    />
+  );
 
   return (
     <>
       <div className="relative w-full" ref={containerRef}>
-        {/* Floating Dropup Menu */}
-        {isOpen && (
-          <div
-            className="absolute bottom-full left-0 right-0 mb-2 p-2.5 bg-surface-overlay border border-edge-raised rounded-xl shadow-card-lg space-y-2.5 z-50 animate-in fade-in zoom-in-95 duration-150 select-none"
-            role="dialog"
-            aria-label="Account & settings dropup"
-          >
-            {/* Section 1: Account Details */}
-            {user ? (
-              <div className="flex items-center gap-2.5 px-1 py-0.5">
-                <div className="w-8 h-8 rounded-full bg-primary-soft border border-primary/40 text-primary font-bold text-label flex items-center justify-center shrink-0">
-                  {initial}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-label font-semibold text-text-bright truncate leading-tight">
-                    {displayName}
-                  </p>
-                  <p className="text-micro text-text-muted truncate mt-0.5 leading-tight">
-                    {user.email}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2.5 px-1 py-0.5">
-                <div className="w-8 h-8 rounded-full bg-surface-elevated border border-edge-default text-text-secondary flex items-center justify-center shrink-0">
-                  <UserIcon className="w-4 h-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-label font-semibold text-text-bright truncate leading-tight">
-                    Guest User
-                  </p>
-                  <p className="text-micro text-text-muted truncate mt-0.5 leading-tight">
-                    Sign in to sync quota & history
-                  </p>
-                </div>
-              </div>
-            )}
-
-            <div className="border-t border-edge-default" />
-
-            {/* Section 2: Usage Quota */}
-            {rateLimitData ? (
-              <div className="space-y-1.5 px-1">
-                <div className="flex items-center justify-between text-caption">
-                  <span className="font-semibold text-text-bright">Usage Quota</span>
-                  {isQuotaExhausted ? (
-                    <span className="text-micro font-semibold uppercase px-1.5 py-0.5 rounded bg-danger-soft text-danger">
-                      Exhausted
-                    </span>
-                  ) : (
-                    <span className="text-micro font-medium px-1.5 py-0.5 rounded bg-surface-elevated text-text-secondary">
-                      Active
-                    </span>
-                  )}
-                </div>
-
-                <div className="space-y-1 text-caption text-text-muted">
-                  <div className="flex items-center justify-between">
-                    <span>5-hour window:</span>
-                    <span className={`font-semibold ${quotaColorClass}`}>
-                      {remaining5h} of {QUOTA_5H_LIMIT} left
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-0.5">
-                    <span>7-day window:</span>
-                    <span className={`font-medium ${remainingWeek === 0 ? 'text-danger' : 'text-text-primary'}`}>
-                      {remainingWeek} of {QUOTA_WEEK_LIMIT} left
-                    </span>
-                  </div>
-
-                  {rateLimitData.retryAfter && (
-                    <div className="pt-1 border-t border-edge-default text-micro text-danger flex items-center justify-between font-medium">
-                      <span>Resets in:</span>
-                      <span>~{Math.ceil(rateLimitData.retryAfter / 60)} minutes</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : null}
-
-            {rateLimitData && <div className="border-t border-edge-default" />}
-
-            {/* Section 3: Theme Switch */}
-            <div className="space-y-1.5 px-1">
-              <span className="text-caption font-semibold text-text-bright block">Theme</span>
-              <div className="grid grid-cols-2 gap-1 p-0.5 bg-surface-elevated border border-edge-default rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (isDark) onToggleTheme();
-                  }}
-                  className={`flex items-center justify-center gap-1.5 py-1 px-2 rounded-md text-caption transition-all duration-150 cursor-pointer ${
-                    !isDark
-                      ? 'bg-surface-raised text-text-bright shadow-button font-semibold'
-                      : 'text-text-muted hover:text-text-primary'
-                  }`}
-                  aria-pressed={!isDark}
-                >
-                  <Sun className="w-3.5 h-3.5 text-secondary" />
-                  <span>Light</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!isDark) onToggleTheme();
-                  }}
-                  className={`flex items-center justify-center gap-1.5 py-1 px-2 rounded-md text-caption transition-all duration-150 cursor-pointer ${
-                    isDark
-                      ? 'bg-surface-raised text-text-bright shadow-button font-semibold'
-                      : 'text-text-muted hover:text-text-primary'
-                  }`}
-                  aria-pressed={isDark}
-                >
-                  <Moon className="w-3.5 h-3.5 text-text-primary" />
-                  <span>Dark</span>
-                </button>
-              </div>
+        {/* Mobile: bottom sheet / Desktop: floating dropup menu */}
+        {isMobile ? (
+          <BottomSheet isOpen={isOpen} onClose={closeMenu} ariaLabel="Account & settings">
+            <div className="px-1 pb-1">{renderPanel(true)}</div>
+          </BottomSheet>
+        ) : (
+          isOpen && (
+            <div
+              className="absolute bottom-full left-0 right-0 mb-2 p-2.5 bg-surface-overlay border border-edge-raised rounded-xl shadow-card-lg z-50 animate-in fade-in zoom-in-95 duration-150"
+              role="dialog"
+              aria-label="Account & settings dropup"
+            >
+              {renderPanel(false)}
             </div>
-
-            <div className="border-t border-edge-default" />
-
-            {/* Section 4: Auth Action */}
-            {user ? (
-              <button
-                type="button"
-                onClick={handleSignOutClick}
-                disabled={isSigningOut}
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 text-caption font-medium text-danger hover:bg-danger-soft active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-all duration-150 cursor-pointer"
-              >
-                {isSigningOut ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Signing out...</span>
-                  </>
-                ) : (
-                  <>
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
-                  </>
-                )}
-              </button>
-            ) : (
-              <Link
-                href="/auth/signin"
-                onClick={() => setIsOpen(false)}
-                className="w-full flex items-center justify-center gap-2 px-3 py-1.5 bg-surface-elevated hover:bg-surface-hover active:scale-[0.98] text-text-bright border border-edge-raised rounded-lg text-caption font-semibold shadow-button transition-all duration-150"
-              >
-                <LogIn className="w-3.5 h-3.5 text-primary" />
-                <span>Sign In / Sign Up</span>
-              </Link>
-            )}
-          </div>
+          )
         )}
 
         {/* Account Bar Trigger Button */}

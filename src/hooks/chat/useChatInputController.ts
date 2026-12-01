@@ -12,6 +12,7 @@ import { CHAT_INPUT_PLACEHOLDER } from '@/constants/prompts';
 import { useSlashCommands } from './useSlashCommands';
 import type { SlashCommand } from '@/components/chat/input/SlashCommandMenu';
 import { useRateLimit } from '@/contexts/RateLimitContext';
+import { useIsMobile } from '@/hooks/common/useMediaQuery';
 
 export interface UseChatInputControllerOptions {
   onSendMessage: (text: string, images?: ProcessedImage[], documents?: ProcessedDocument[]) => void;
@@ -48,6 +49,7 @@ export function useChatInputController({
   const [attachedDocuments, setAttachedDocuments] = useState<ProcessedDocument[]>([]);
   const [attachError, setAttachError] = useState<string | null>(null);
   const { registerPromptTarget } = useChatInput();
+  const isMobile = useIsMobile();
 
   const { rateLimitData: contextRateLimitData, isQuotaExhausted: contextIsQuotaExhausted } = useRateLimit();
   const rateLimitData = rateLimitDataProp !== undefined ? rateLimitDataProp : contextRateLimitData;
@@ -172,6 +174,7 @@ export function useChatInputController({
     gridRef,
     leftSlotRef,
     rightSlotRef,
+    handleTextareaFocus,
   } = useCompactInputExpansion({
     textareaRef,
     value: inputValue,
@@ -179,6 +182,7 @@ export function useChatInputController({
     hasAttachError: Boolean(attachError),
     isBlocked,
     isCompacting,
+    expandOnFocus: isMobile,
   });
 
   const isCharOverLimit = inputValue.length > MAX_MESSAGE_CHARS;
@@ -235,6 +239,8 @@ export function useChatInputController({
     leftSlotRef,
     rightSlotRef,
     isExpanded,
+    labeledModelTrigger: isExpanded || !isMobile,
+    handleTextareaFocus,
     inputValue,
     placeholder: CHAT_INPUT_PLACEHOLDER,
     attachedImages,
@@ -255,6 +261,7 @@ export function useChatInputController({
     selectedCommandIndex,
     setSelectedCommandIndex,
     executeCommand,
+    clearInput,
     handleInput,
     handleKeyDown,
     handleFilesSelected,

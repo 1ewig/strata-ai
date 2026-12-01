@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react';
 import type { WorkspaceFile } from '@/lib/db/schemas';
 import { MAX_FILE_CHARS } from '@/lib/limits';
-import { detectLanguage, isMarkdownFile } from '@/lib/code/languages';
+import { isMarkdownFile } from '@/lib/code/languages';
 import { useCopyClipboard } from '@/hooks/common/useCopyClipboard';
 import { downloadWorkspaceFile } from '@/lib/workspace/download';
 
@@ -28,7 +28,6 @@ export function useWorkspaceEditor({
   onSelectFile,
 }: UseWorkspaceEditorOptions) {
   const [isEditing, setIsEditing] = useState(false);
-  const [fileName, setFileName] = useState(activeFile?.name || '');
   const [contentValue, setContentValue] = useState(activeFile?.content || '');
   const [isCreatingNew, setIsCreatingNew] = useState(false);
   const [newFileName, setNewFileName] = useState('');
@@ -38,10 +37,9 @@ export function useWorkspaceEditor({
   const { copied, copy } = useCopyClipboard();
 
   const handleStartEditing = useCallback(() => {
-    setFileName(activeFile?.name || '');
     setContentValue(activeFile?.content || '');
     setIsEditing(true);
-  }, [activeFile?.name, activeFile?.content]);
+  }, [activeFile?.content]);
 
   const handleCancelEditing = useCallback(() => {
     setIsEditing(false);
@@ -52,16 +50,13 @@ export function useWorkspaceEditor({
 
   const handleSaveEdit = useCallback(() => {
     if (!activeFile || isFileOverLimit) return;
-    const finalName = fileName.trim() || activeFile.name;
     onUpdateFile({
       ...activeFile,
-      name: finalName,
-      language: detectLanguage(finalName),
       content: contentValue,
       updatedAt: new Date().toISOString(),
     });
     setIsEditing(false);
-  }, [activeFile, fileName, contentValue, isFileOverLimit, onUpdateFile]);
+  }, [activeFile, contentValue, isFileOverLimit, onUpdateFile]);
 
   const handleOpenCreateNew = useCallback(() => {
     setIsEditing(false);
@@ -123,8 +118,6 @@ export function useWorkspaceEditor({
 
   return {
     isEditing,
-    fileName,
-    setFileName,
     contentValue,
     setContentValue,
     isCreatingNew,

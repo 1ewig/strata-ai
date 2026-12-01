@@ -70,6 +70,8 @@ export interface InputRightControlsProps {
   thinkingLevel?: string;
   onModelSelect?: (modelId: string) => void;
   onThinkingLevelChange?: (level: string) => void;
+  /** Show the model name + effort trigger instead of the compact engine icon. */
+  labeled?: boolean;
   isLoading: boolean;
   isCompacting: boolean;
   onStop?: () => void;
@@ -90,6 +92,7 @@ export const InputRightControls = React.memo(function InputRightControls({
   thinkingLevel,
   onModelSelect,
   onThinkingLevelChange,
+  labeled = false,
   isLoading,
   isCompacting,
   onStop,
@@ -110,6 +113,7 @@ export const InputRightControls = React.memo(function InputRightControls({
           thinkingLevel={thinkingLevel || ''}
           onModelSelect={onModelSelect}
           onThinkingLevelChange={onThinkingLevelChange}
+          labeled={labeled}
           dropDirection="up"
           align="right"
           id="chat-model-selector-btn"

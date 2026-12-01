@@ -15,6 +15,7 @@ import { useAccordionOpenState } from '@/hooks/common/useAccordionOpenState';
 interface ThoughtAccordionProps {
   text: string;
   isThinking?: boolean;
+  entranceDelay?: number;
 }
 
 /**
@@ -25,8 +26,9 @@ interface ThoughtAccordionProps {
  *
  * @param text - The reasoning content shown inside the expanded body.
  * @param isThinking - When true, renders a loading spinner and "Thinking..." label in the header.
+ * @param entranceDelay - Optional entrance stagger delay (in seconds) when revealed in a group.
  */
-function ThoughtAccordion({ text, isThinking = false }: ThoughtAccordionProps) {
+function ThoughtAccordion({ text, isThinking = false, entranceDelay = 0 }: ThoughtAccordionProps) {
   const { isOpen, toggleOpen } = useAccordionOpenState(isThinking);
 
   const estimatedSeconds = React.useMemo(() => {
@@ -41,6 +43,7 @@ function ThoughtAccordion({ text, isThinking = false }: ThoughtAccordionProps) {
   return (
     <motion.div
       variants={toolEntranceVariants}
+      custom={entranceDelay}
       initial="hidden"
       animate="visible"
       className="w-full text-caption"

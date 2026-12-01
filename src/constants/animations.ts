@@ -6,16 +6,33 @@ import type { Variants, Transition } from 'motion/react';
  */
 export const EASING_ARCHITECTURAL = [0.16, 1, 0.3, 1] as const;
 
+export const WORK_GROUP_STAGGER_STEP_S = 0.045;
+export const WORK_GROUP_STAGGER_CAP_S = 0.27;
+
+/**
+ * Subtle capped stagger delay (in seconds) for items revealed together inside a WorkGroupCard.
+ * Capped so multi-tool turns still finish settling quickly.
+ */
+export function getWorkGroupStaggerDelay(index: number): number {
+  if (index <= 0) return 0;
+  return Math.min(index * WORK_GROUP_STAGGER_STEP_S, WORK_GROUP_STAGGER_CAP_S);
+}
+
 /**
  * Tool card entrance transition (opacity + deblur bloom).
+ * Accepts an optional `custom` delay in seconds for staggered work groups.
  */
 export const toolEntranceVariants: Variants = {
   hidden: { opacity: 0, filter: 'blur(4px)' },
-  visible: {
+  visible: (delay = 0) => ({
     opacity: 1,
     filter: 'blur(0px)',
-    transition: { duration: 0.65, ease: EASING_ARCHITECTURAL },
-  },
+    transition: {
+      duration: 0.65,
+      delay: typeof delay === 'number' ? delay : 0,
+      ease: EASING_ARCHITECTURAL,
+    },
+  }),
 };
 
 /**
@@ -82,6 +99,45 @@ export const popoverVariants: Variants = {
     transition: { duration: 0.1, ease: 'easeIn' },
   },
 };
+
+/**
+ * Bottom sheet scrim fade.
+ */
+export const sheetBackdropVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.2, ease: 'easeOut' } },
+  exit: { opacity: 0, transition: { duration: 0.18, ease: 'easeIn' } },
+};
+
+/**
+ * Bottom sheet panel: spring up from the bottom edge, ease out on dismissal.
+ */
+export const sheetPanelVariants: Variants = {
+  hidden: { y: '100%' },
+  visible: {
+    y: 0,
+    transition: { type: 'spring', damping: 34, stiffness: 380 },
+  },
+  exit: {
+    y: '100%',
+    transition: { duration: 0.22, ease: [0.4, 0, 1, 1] },
+  },
+};
+
+/**
+ * Drag-to-dismiss behavior for the bottom sheet panel. Dragging is vertical only,
+ * rigid upward (no overscroll past the resting position), free downward, and the
+ * panel springs back to rest when released short of the dismissal threshold.
+ * The drag is started manually from the grab handle (`dragListener: false`) so
+ * scrolling the sheet content never competes with the gesture.
+ */
+export const sheetDragProps = {
+  drag: 'y',
+  dragListener: false,
+  dragConstraints: { top: 0 },
+  dragElastic: { top: 0, bottom: 1 },
+  dragSnapToOrigin: true,
+} as const;
 
 /**
  * Floating button pill animation (e.g. Scroll to Bottom).

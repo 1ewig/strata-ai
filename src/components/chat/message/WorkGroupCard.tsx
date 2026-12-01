@@ -8,13 +8,25 @@ import ToolCallCard from './ToolCallCard';
 import NarrationText from './NarrationText';
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 import type { Segment } from '@/agent/client/segments';
-import { accordionVariants, toolEntranceVariants } from '@/constants/animations';
+import {
+  accordionVariants,
+  getWorkGroupStaggerDelay,
+  toolEntranceVariants,
+} from '@/constants/animations';
 import { estimateWorkGroupDuration } from '@/lib/timing';
 import { useElapsedTimer } from '@/hooks/common/useElapsedTimer';
 
 interface WorkGroupCardProps {
   items: Segment[];
   isStreaming?: boolean;
+}
+
+function isRenderableWorkItem(item: Segment): boolean {
+  if (item.type === 'tool') return true;
+  if (item.type === 'reasoning' || item.type === 'narration' || item.type === 'text') {
+    return Boolean(item.content && item.content.trim());
+  }
+  return false;
 }
 
 /**
@@ -36,13 +48,18 @@ function WorkGroupCard({ items, isStreaming = false }: WorkGroupCardProps) {
     prevStreamingRef.current = isStreaming;
   }, [isStreaming]);
 
+  const visibleItems = React.useMemo(
+    () => (items || []).filter(isRenderableWorkItem),
+    [items],
+  );
+
   const estimatedSeconds = React.useMemo(() => {
     return estimateWorkGroupDuration(items);
   }, [items]);
 
   const { displaySeconds } = useElapsedTimer(isStreaming, estimatedSeconds);
 
-  if (!items || items.length === 0) return null;
+  if (visibleItems.length === 0) return null;
 
   return (
     <motion.div
@@ -82,14 +99,17 @@ function WorkGroupCard({ items, isStreaming = false }: WorkGroupCardProps) {
             className="overflow-hidden"
           >
             <div className="mt-1 pl-3 border-l border-edge-raised/50 space-y-1 my-1">
-              {items.map((item, idx) => {
-                const isLastItem = idx === items.length - 1;
+              {visibleItems.map((item, idx) => {
+                const isLastItem = idx === visibleItems.length - 1;
+                const staggerDelay = isStreaming ? 0 : getWorkGroupStaggerDelay(idx);
+
                 if (item.type === 'reasoning' && item.content) {
                   return (
                     <ThoughtAccordion
                       key={item.key}
                       text={item.content}
                       isThinking={isStreaming && isLastItem}
+                      entranceDelay={staggerDelay}
                     />
                   );
                 }
@@ -98,17 +118,35 @@ function WorkGroupCard({ items, isStreaming = false }: WorkGroupCardProps) {
                     <ToolCallCard
                       key={item.key}
                       part={item.part}
+                      entranceDelay={staggerDelay}
                     />
                   );
                 }
                 if (item.type === 'narration') {
-                  return <NarrationText key={item.key} content={item.content || ''} />;
+                  return (
+                    <motion.div
+                      key={item.key}
+                      variants={toolEntranceVariants}
+                      custom={staggerDelay}
+                      initial="hidden"
+                      animate="visible"
+                    >
+                      <NarrationText content={item.content || ''} />
+                    </motion.div>
+                  );
                 }
                 if (item.type === 'text' && item.content) {
                   return (
-                    <div key={item.key} className="text-body select-text cursor-text italic">
+                    <motion.div
+                      key={item.key}
+                      variants={toolEntranceVariants}
+                      custom={staggerDelay}
+                      initial="hidden"
+                      animate="visible"
+                      className="text-body select-text cursor-text italic"
+                    >
                       <MarkdownRenderer content={item.content} variant="thought" className="text-label text-text-secondary italic select-text cursor-text" />
-                    </div>
+                    </motion.div>
                   );
                 }
                 return null;

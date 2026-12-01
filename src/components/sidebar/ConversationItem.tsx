@@ -1,70 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { MessageSquare, MoreVertical, Pin, PinOff, Edit3, Trash2, Check, X } from 'lucide-react';
+import { MessageSquare, MoreVertical, Pin, PinOff, Edit3, Trash2 } from 'lucide-react';
 import type { Conversation } from '@/lib/db/database';
-
-interface ConversationRenameEditorProps {
-  initialTitle: string;
-  onSave: (title: string) => void;
-  onCancel: () => void;
-}
-
-/**
- * Inline text editor for renaming a conversation.
- */
-function ConversationRenameEditor({
-  initialTitle,
-  onSave,
-  onCancel,
-}: ConversationRenameEditorProps) {
-  const [title, setTitle] = useState(initialTitle);
-
-  const handleSave = () => {
-    if (title.trim()) {
-      onSave(title.trim());
-    } else {
-      onCancel();
-    }
-  };
-
-  return (
-    <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-surface-elevated border border-edge-hover w-full my-0.5">
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            handleSave();
-          }
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            onCancel();
-          }
-        }}
-        className="flex-1 bg-surface-base border border-edge-raised rounded px-2 py-1 text-label text-text-bright focus:outline-none focus:border-primary min-w-0"
-        autoFocus
-      />
-      <button
-        type="button"
-        onClick={handleSave}
-        className="p-1 text-primary hover:bg-primary-soft active:scale-90 rounded transition-all duration-150 cursor-pointer"
-        title="Save title"
-      >
-        <Check className="w-3.5 h-3.5" />
-      </button>
-      <button
-        type="button"
-        onClick={onCancel}
-        className="p-1 text-text-muted hover:text-text-primary active:scale-90 rounded transition-all duration-150 cursor-pointer"
-        title="Cancel"
-      >
-        <X className="w-3.5 h-3.5" />
-      </button>
-    </div>
-  );
-}
 
 interface ConversationItemProps {
   /** The conversation record. */
@@ -73,18 +10,12 @@ interface ConversationItemProps {
   isActive: boolean;
   /** Whether this item is near the bottom of the list (flips menu upward). */
   isNearBottom: boolean;
-  /** Whether this conversation is currently being renamed inline. */
-  isEditing: boolean;
   /** Whether the 3-dots overflow menu is open for this conversation. */
   isMenuOpen: boolean;
   /** Callback when the sidebar drawer should close (on mobile link click). */
   onCloseSidebar?: () => void;
-  /** Initiates inline title editing for this conversation. */
+  /** Opens the rename prompt for this conversation. */
   onStartRename: (conv: Conversation) => void;
-  /** Saves the edited title for this conversation. */
-  onSaveRename: (id: string, newTitle: string) => Promise<void>;
-  /** Cancels inline title editing. */
-  onCancelRename: () => void;
   /** Toggles the 3-dots overflow menu for this conversation. */
   onToggleMenu: (id: string) => void;
   /** Closes the 3-dots overflow menu. */
@@ -98,35 +29,22 @@ interface ConversationItemProps {
 }
 
 /**
- * Individual conversation list row with active state styling, inline title rename,
- * and 3-dots actions menu with smart popover positioning.
+ * Individual conversation list row with active state styling and a 3-dots
+ * actions menu with smart popover positioning.
  */
 function ConversationItem({
   conv,
   isActive,
   isNearBottom,
-  isEditing,
   isMenuOpen,
   onCloseSidebar,
   onStartRename,
-  onSaveRename,
-  onCancelRename,
   onToggleMenu,
   onCloseMenu,
   onTogglePin,
   onRequestDelete,
   menuContainerRef,
 }: ConversationItemProps) {
-  if (isEditing) {
-    return (
-      <ConversationRenameEditor
-        initialTitle={conv.title || 'Untitled Chat'}
-        onSave={(newTitle) => onSaveRename(conv.id, newTitle)}
-        onCancel={onCancelRename}
-      />
-    );
-  }
-
   return (
     <div
       style={{ zIndex: isMenuOpen ? 50 : 1 }}

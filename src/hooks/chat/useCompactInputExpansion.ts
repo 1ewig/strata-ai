@@ -13,6 +13,8 @@ export interface UseCompactInputExpansionOptions {
   hasAttachError: boolean;
   isBlocked: boolean;
   isCompacting: boolean;
+  /** When true (mobile), focusing the textarea expands the composer until pointerdown outside it. */
+  expandOnFocus?: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export function useCompactInputExpansion({
   hasAttachError,
   isBlocked,
   isCompacting,
+  expandOnFocus = false,
 }: UseCompactInputExpansionOptions) {
   const gridRef = useRef<HTMLDivElement | null>(null);
   const leftSlotRef = useRef<HTMLDivElement | null>(null);
@@ -35,7 +38,35 @@ export function useCompactInputExpansion({
   const [isExpanded, setIsExpanded] = useState(
     () => hasAttachments || hasAttachError || isBlocked || isCompacting || value.includes('\n'),
   );
+  const [isComposerHeld, setIsComposerHeld] = useState(false);
   const [resizeTick, setResizeTick] = useState(0);
+
+  useEffect(() => {
+    if (!expandOnFocus) setIsComposerHeld(false);
+  }, [expandOnFocus]);
+
+  const handleTextareaFocus = useCallback(() => {
+    if (expandOnFocus) setIsComposerHeld(true);
+  }, [expandOnFocus]);
+
+  // Release the focus-expand hold on pointerdown outside the composer (not on
+  // textarea blur — mobile relatedTarget is often null, and attach/model live
+  // inside the grid). Also blur so focus-within chrome and the keyboard drop.
+  useEffect(() => {
+    if (!expandOnFocus || !isComposerHeld) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (gridRef.current && !gridRef.current.contains(target)) {
+        setIsComposerHeld(false);
+        textareaRef.current?.blur();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [expandOnFocus, isComposerHeld, textareaRef]);
 
   // Re-evaluate compact fit when the input container width changes (viewport/drawer resize).
   useEffect(() => {
@@ -121,6 +152,7 @@ export function useCompactInputExpansion({
       hasAttachError,
       isBlocked,
       isCompacting,
+      isComposerHeld,
       isCompactOverflowing,
       measuredTextWidth,
       compactInnerWidth,
@@ -143,6 +175,7 @@ export function useCompactInputExpansion({
     hasAttachError,
     isBlocked,
     isCompacting,
+    isComposerHeld,
     isExpanded,
     resizeTick,
     measureCompactInnerWidth,
@@ -154,5 +187,6 @@ export function useCompactInputExpansion({
     gridRef,
     leftSlotRef,
     rightSlotRef,
+    handleTextareaFocus,
   };
 }

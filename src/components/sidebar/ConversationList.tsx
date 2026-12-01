@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import type { Conversation } from '@/lib/db/database';
+import RenamePrompt from '@/components/ui/RenamePrompt';
+import { validateChatTitle } from '@/lib/chat/title';
 import ConversationItem from './ConversationItem';
 import ConversationSection from './ConversationSection';
 
@@ -35,7 +37,8 @@ function ConversationList({
   onRequestDelete,
 }: ConversationListProps) {
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
-  const [editingChatId, setEditingChatId] = useState<string | null>(null);
+  const [renamingChat, setRenamingChat] = useState<Conversation | null>(null);
+  const [renameError, setRenameError] = useState<string | null>(null);
   const menuContainerRef = useRef<HTMLDivElement>(null);
 
   // Close the 3-dots overflow popover when clicking outside or pressing Escape
@@ -61,19 +64,29 @@ function ConversationList({
   }, []);
 
   const handleStartRename = useCallback((conv: Conversation) => {
-    setEditingChatId(conv.id);
+    setRenameError(null);
+    setRenamingChat(conv);
     setActiveMenuId(null);
   }, []);
 
-  const handleSaveRename = useCallback(async (id: string, newTitle: string) => {
-    if (newTitle.trim()) {
-      await onRename?.(id, newTitle.trim());
-    }
-    setEditingChatId(null);
-  }, [onRename]);
+  const handleSubmitRename = useCallback(
+    (rawTitle: string) => {
+      if (!renamingChat) return;
+      const result = validateChatTitle(rawTitle);
+      if (!result.ok) {
+        setRenameError(result.error);
+        return;
+      }
+      void onRename?.(renamingChat.id, result.title);
+      setRenamingChat(null);
+      setRenameError(null);
+    },
+    [renamingChat, onRename],
+  );
 
   const handleCancelRename = useCallback(() => {
-    setEditingChatId(null);
+    setRenamingChat(null);
+    setRenameError(null);
   }, []);
 
   const handleToggleMenu = useCallback((id: string) => {
@@ -105,12 +118,9 @@ function ConversationList({
         conv={conv}
         isActive={activeConversationId === conv.id}
         isNearBottom={globalIndex >= nearBottomStartIndex}
-        isEditing={editingChatId === conv.id}
         isMenuOpen={activeMenuId === conv.id}
         onCloseSidebar={onCloseSidebar}
         onStartRename={handleStartRename}
-        onSaveRename={handleSaveRename}
-        onCancelRename={handleCancelRename}
         onToggleMenu={handleToggleMenu}
         onCloseMenu={handleCloseMenu}
         onTogglePin={onTogglePin}
@@ -121,12 +131,9 @@ function ConversationList({
     [
       activeConversationId,
       nearBottomStartIndex,
-      editingChatId,
       activeMenuId,
       onCloseSidebar,
       handleStartRename,
-      handleSaveRename,
-      handleCancelRename,
       handleToggleMenu,
       handleCloseMenu,
       onTogglePin,
@@ -141,31 +148,43 @@ function ConversationList({
   );
 
   return (
-    <div className="flex-1 overflow-y-auto p-2 space-y-2 pb-16">
-      {!conversations || conversations.length === 0 ? (
-        <ConversationSection label="Conversations" trailing={countBadge}>
-          <div className="px-3 py-4 text-center text-caption text-text-faint">
-            No saved chats yet
-          </div>
-        </ConversationSection>
-      ) : (
-        <>
-          {pinnedConversations.length > 0 && (
-            <ConversationSection label="Pinned">
-              {pinnedConversations.map((conv, index) => renderConversation(conv, index))}
-            </ConversationSection>
-          )}
+    <>
+      <div className="flex-1 overflow-y-auto p-2 space-y-2 pb-16">
+        {!conversations || conversations.length === 0 ? (
+          <ConversationSection label="Conversations" trailing={countBadge}>
+            <div className="px-3 py-4 text-center text-caption text-text-faint">
+              No saved chats yet
+            </div>
+          </ConversationSection>
+        ) : (
+          <>
+            {pinnedConversations.length > 0 && (
+              <ConversationSection label="Pinned">
+                {pinnedConversations.map((conv, index) => renderConversation(conv, index))}
+              </ConversationSection>
+            )}
 
-          {otherConversations.length > 0 && (
-            <ConversationSection label="Conversations" trailing={countBadge}>
-              {otherConversations.map((conv, index) =>
-                renderConversation(conv, pinnedConversations.length + index),
-              )}
-            </ConversationSection>
-          )}
-        </>
-      )}
-    </div>
+            {otherConversations.length > 0 && (
+              <ConversationSection label="Conversations" trailing={countBadge}>
+                {otherConversations.map((conv, index) =>
+                  renderConversation(conv, pinnedConversations.length + index),
+                )}
+              </ConversationSection>
+            )}
+          </>
+        )}
+      </div>
+
+      <RenamePrompt
+        isOpen={Boolean(renamingChat)}
+        title="Rename Chat"
+        label="Chat title"
+        initialValue={renamingChat?.title || 'Untitled Chat'}
+        error={renameError}
+        onSubmit={handleSubmitRename}
+        onCancel={handleCancelRename}
+      />
+    </>
   );
 }
 

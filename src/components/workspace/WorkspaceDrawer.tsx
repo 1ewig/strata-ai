@@ -6,9 +6,11 @@ import { Eye, Code } from 'lucide-react';
 import { WorkspaceFile } from '@/lib/db/schemas';
 import { MAX_FILE_CHARS, formatCharCount } from '@/lib/limits';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import RenamePrompt from '@/components/ui/RenamePrompt';
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 import { useChatUI } from '@/contexts/ChatUIContext';
 import { useWorkspaceEditor } from '@/hooks/workspace/useWorkspaceEditor';
+import { useWorkspaceFileRename } from '@/hooks/workspace/useWorkspaceFileRename';
 import CodeViewer from './CodeViewer';
 import WorkspaceFileSelector from './WorkspaceFileSelector';
 import WorkspaceEditor from './WorkspaceEditor';
@@ -52,8 +54,6 @@ export default React.memo(function WorkspaceDrawer({
 
   const {
     isEditing,
-    fileName,
-    setFileName,
     contentValue,
     setContentValue,
     isCreatingNew,
@@ -85,6 +85,9 @@ export default React.memo(function WorkspaceDrawer({
     onDeleteFile,
     onSelectFile,
   });
+
+  const { renamingFile, renameError, startRename, cancelRename, submitRename } =
+    useWorkspaceFileRename({ files, onUpdateFile });
 
   const isCodeView = Boolean(
     activeFile && !isEditing && activeFile.content && (!isMarkdown || markdownViewMode === 'source')
@@ -119,6 +122,7 @@ export default React.memo(function WorkspaceDrawer({
                   activeFile={activeFile}
                   onSelectFile={handleSelectFile}
                   onCreateNewClick={handleOpenCreateNew}
+                  onStartRename={startRename}
                 />
 
                 <div className="flex items-center gap-2 shrink-0">
@@ -204,7 +208,7 @@ export default React.memo(function WorkspaceDrawer({
               {/* Drawer Content Body */}
               <div
                 className={`flex-1 overflow-y-auto overscroll-y-contain [transform:translateZ(0)] ${
-                  isCodeView ? 'py-4 sm:py-6 px-0' : 'p-4 sm:p-6'
+                  isCodeView || isEditing ? 'py-4 sm:py-6 px-0' : 'p-4 sm:p-6'
                 }`}
               >
                 {!activeFile ? (
@@ -212,9 +216,8 @@ export default React.memo(function WorkspaceDrawer({
                 ) : isEditing ? (
                   <WorkspaceEditor
                     key={activeFile.id}
-                    fileName={fileName}
+                    fileName={activeFile.name}
                     contentValue={contentValue}
-                    onFileNameChange={setFileName}
                     onContentChange={setContentValue}
                   />
                 ) : !activeFile.content ? (
@@ -250,6 +253,18 @@ export default React.memo(function WorkspaceDrawer({
           </div>
         )}
       </AnimatePresence>
+
+      <RenamePrompt
+        isOpen={Boolean(renamingFile)}
+        title="Rename File"
+        label="File name"
+        initialValue={renamingFile?.name ?? ''}
+        error={renameError}
+        onSubmit={(name) => {
+          if (renamingFile) submitRename(renamingFile.id, name);
+        }}
+        onCancel={cancelRename}
+      />
 
       <ConfirmDialog
         isOpen={Boolean(fileToDelete)}

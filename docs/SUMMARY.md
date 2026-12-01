@@ -147,8 +147,10 @@ long-running workspace memory through compaction:
 - **Adaptive Compact Input:** `ChatInput` defaults to a single-row pill (`[Attach] [Input] [Model] [Send]`)
   and switches via CSS Grid + `useCompactInputExpansion` to a two-row card with an independent
   bottom toolbar row when text wraps, includes newlines, or holds attachments/status notices.
-  `computeNextExpandedState` (`src/lib/chat/input-layout.ts`) applies a `0.85` width hysteresis
-  ratio so single-mount focus is preserved without boundary oscillation.
+  On mobile, focusing the textarea also expands the card and swaps the engine icon for the labeled
+  model switcher until pointerdown outside the composer. `computeNextExpandedState`
+  (`src/lib/chat/input-layout.ts`) applies a `0.85` width hysteresis ratio so single-mount
+  focus is preserved without boundary oscillation.
 - **Single-Click Auth:** Streamlined Google OAuth login via Better Auth, automatically routing to
   preserved callback URLs.
 - **Unified Page Loaders:** `LoadingScreen` is a minimal CSS-only spinner (no client JS) used by

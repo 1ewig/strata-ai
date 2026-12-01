@@ -27,6 +27,7 @@ interface ToolCallCardProps {
   accentText?: string;
   status?: 'loading' | 'success' | 'error';
   summary?: ReactNode;
+  entranceDelay?: number;
 }
 
 function ToolCallCard({
@@ -36,6 +37,7 @@ function ToolCallCard({
   accentText: explicitAccentText,
   status: explicitStatus,
   summary: explicitSummary,
+  entranceDelay = 0,
 }: ToolCallCardProps) {
   const resolved = React.useMemo(() => {
     if (part) {
@@ -57,6 +59,7 @@ function ToolCallCard({
   return (
     <motion.div
       variants={toolEntranceVariants}
+      custom={entranceDelay}
       initial="hidden"
       animate="visible"
       className="my-1 w-full text-caption relative"
@@ -112,7 +115,13 @@ function ToolCallCard({
  * while multi-kilobyte file argument strings (e.g. writeFile / editFile content) stream in.
  */
 function areToolCallCardPropsEqual(prevProps: ToolCallCardProps, nextProps: ToolCallCardProps): boolean {
-  if (prevProps.label !== nextProps.label || prevProps.status !== nextProps.status) return false;
+  if (
+    prevProps.label !== nextProps.label ||
+    prevProps.status !== nextProps.status ||
+    prevProps.entranceDelay !== nextProps.entranceDelay
+  ) {
+    return false;
+  }
 
   const prevPart = prevProps.part;
   const nextPart = nextProps.part;
