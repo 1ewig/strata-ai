@@ -255,6 +255,7 @@ export function useChatInputController({
     selectedCommandIndex,
     setSelectedCommandIndex,
     executeCommand,
+    clearInput,
     handleInput,
     handleKeyDown,
     handleFilesSelected,

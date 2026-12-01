@@ -7,6 +7,9 @@ import {
   THINKING_LEVEL_LABELS,
 } from '@/lib/ai/models';
 import { useClickOutside } from '../common/useClickOutside';
+import { useIsMobile } from '../common/useMediaQuery';
+
+export type ModelSelectorView = 'main' | 'effort' | 'more-models';
 
 export interface UseModelSelectorMenuOptions {
   model: string;
@@ -17,7 +20,8 @@ export interface UseModelSelectorMenuOptions {
 /**
  * Controller hook for the ModelSelectorMenu component.
  * Manages open/close state, subview transitions ('main', 'effort', 'more-models'),
- * and click-outside/escape dismissal.
+ * and click-outside/escape dismissal. On mobile the menu renders as a bottom sheet,
+ * which owns its own dismissal, so click-outside is disabled there.
  */
 export function useModelSelectorMenu({
   model,
@@ -25,8 +29,9 @@ export function useModelSelectorMenu({
   disabled = false,
 }: UseModelSelectorMenuOptions) {
   const [isOpen, setIsOpen] = useState(false);
-  const [view, setView] = useState<'main' | 'effort' | 'more-models'>('main');
+  const [view, setView] = useState<ModelSelectorView>('main');
   const menuRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
 
   const currentModel = useMemo(() => MODELS.find((m) => m.id === model), [model]);
   const currentModelThinkingConfig = MODEL_THINKING_LEVELS[model];
@@ -61,10 +66,11 @@ export function useModelSelectorMenu({
     }
   }, [disabled, isOpen]);
 
-  useClickOutside(menuRef, closeMenu, { enabled: isOpen });
+  useClickOutside(menuRef, closeMenu, { enabled: isOpen && !isMobile });
 
   return {
     isOpen,
+    isMobile,
     view: activeView,
     setView,
     menuRef,

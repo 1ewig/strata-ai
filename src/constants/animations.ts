@@ -84,6 +84,45 @@ export const popoverVariants: Variants = {
 };
 
 /**
+ * Bottom sheet scrim fade.
+ */
+export const sheetBackdropVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.2, ease: 'easeOut' } },
+  exit: { opacity: 0, transition: { duration: 0.18, ease: 'easeIn' } },
+};
+
+/**
+ * Bottom sheet panel: spring up from the bottom edge, ease out on dismissal.
+ */
+export const sheetPanelVariants: Variants = {
+  hidden: { y: '100%' },
+  visible: {
+    y: 0,
+    transition: { type: 'spring', damping: 34, stiffness: 380 },
+  },
+  exit: {
+    y: '100%',
+    transition: { duration: 0.22, ease: [0.4, 0, 1, 1] },
+  },
+};
+
+/**
+ * Drag-to-dismiss behavior for the bottom sheet panel. Dragging is vertical only,
+ * rigid upward (no overscroll past the resting position), free downward, and the
+ * panel springs back to rest when released short of the dismissal threshold.
+ * The drag is started manually from the grab handle (`dragListener: false`) so
+ * scrolling the sheet content never competes with the gesture.
+ */
+export const sheetDragProps = {
+  drag: 'y',
+  dragListener: false,
+  dragConstraints: { top: 0 },
+  dragElastic: { top: 0, bottom: 1 },
+  dragSnapToOrigin: true,
+} as const;
+
+/**
  * Floating button pill animation (e.g. Scroll to Bottom).
  */
 export const pillFloatVariants: Variants = {

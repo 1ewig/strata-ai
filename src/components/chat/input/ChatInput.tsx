@@ -73,6 +73,7 @@ export default React.memo(function ChatInput({
     selectedCommandIndex,
     setSelectedCommandIndex,
     executeCommand,
+    clearInput,
     handleInput,
     handleKeyDown,
     handleFilesSelected,
@@ -112,6 +113,7 @@ export default React.memo(function ChatInput({
         selectedIndex={selectedCommandIndex}
         onSelectIndex={setSelectedCommandIndex}
         onExecute={executeCommand}
+        onDismiss={clearInput}
       />
 
       <div
