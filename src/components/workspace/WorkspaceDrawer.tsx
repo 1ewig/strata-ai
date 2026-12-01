@@ -6,6 +6,7 @@ import { Eye, Code } from 'lucide-react';
 import { WorkspaceFile } from '@/lib/db/schemas';
 import { MAX_FILE_CHARS, formatCharCount } from '@/lib/limits';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import RenamePrompt from '@/components/ui/RenamePrompt';
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 import { useChatUI } from '@/contexts/ChatUIContext';
 import { useWorkspaceEditor } from '@/hooks/workspace/useWorkspaceEditor';
@@ -85,7 +86,7 @@ export default React.memo(function WorkspaceDrawer({
     onSelectFile,
   });
 
-  const { renamingFileId, renameError, startRename, cancelRename, submitRename } =
+  const { renamingFile, renameError, startRename, cancelRename, submitRename } =
     useWorkspaceFileRename({ files, onUpdateFile });
 
   const isCodeView = Boolean(
@@ -121,11 +122,7 @@ export default React.memo(function WorkspaceDrawer({
                   activeFile={activeFile}
                   onSelectFile={handleSelectFile}
                   onCreateNewClick={handleOpenCreateNew}
-                  renamingFileId={renamingFileId}
-                  renameError={renameError}
                   onStartRename={startRename}
-                  onSubmitRename={submitRename}
-                  onCancelRename={cancelRename}
                 />
 
                 <div className="flex items-center gap-2 shrink-0">
@@ -256,6 +253,18 @@ export default React.memo(function WorkspaceDrawer({
           </div>
         )}
       </AnimatePresence>
+
+      <RenamePrompt
+        isOpen={Boolean(renamingFile)}
+        title="Rename File"
+        label="File name"
+        initialValue={renamingFile?.name ?? ''}
+        error={renameError}
+        onSubmit={(name) => {
+          if (renamingFile) submitRename(renamingFile.id, name);
+        }}
+        onCancel={cancelRename}
+      />
 
       <ConfirmDialog
         isOpen={Boolean(fileToDelete)}

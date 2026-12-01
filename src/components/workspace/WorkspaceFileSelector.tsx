@@ -5,43 +5,28 @@ import { ChevronDown, FileText, FileCode2, Plus, Edit3 } from 'lucide-react';
 import { WorkspaceFile } from '@/lib/db/schemas';
 import { MAX_FILES_PER_WORKSPACE } from '@/lib/limits';
 import { isMarkdownFile } from '@/lib/code/languages';
-import WorkspaceFileRenameEditor from './WorkspaceFileRenameEditor';
 
 interface WorkspaceFileSelectorProps {
   files: WorkspaceFile[];
   activeFile: WorkspaceFile | null;
   onSelectFile: (fileId: string) => void;
   onCreateNewClick: () => void;
-  /** Id of the file currently being renamed inline, if any. */
-  renamingFileId: string | null;
-  renameError: string | null;
   onStartRename: (fileId: string) => void;
-  onSubmitRename: (fileId: string, name: string) => void;
-  onCancelRename: () => void;
 }
 
 /**
  * Dropdown selector for switching workspace files, showing active file status,
- * an always-visible inline rename button per file, and the "Create New File" trigger.
+ * an always-visible rename button per file, and the "Create New File" trigger.
  */
 export default React.memo(function WorkspaceFileSelector({
   files,
   activeFile,
   onSelectFile,
   onCreateNewClick,
-  renamingFileId,
-  renameError,
   onStartRename,
-  onSubmitRename,
-  onCancelRename,
 }: WorkspaceFileSelectorProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Abandon any in-progress rename when the menu closes.
-  useEffect(() => {
-    if (!isDropdownOpen) onCancelRename();
-  }, [isDropdownOpen, onCancelRename]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -97,18 +82,6 @@ export default React.memo(function WorkspaceFileSelector({
               const isActive = f.id === activeFile?.id;
               const isMd = isMarkdownFile(f.name, f.language);
 
-              if (f.id === renamingFileId) {
-                return (
-                  <WorkspaceFileRenameEditor
-                    key={f.id}
-                    initialName={f.name}
-                    error={renameError}
-                    onSave={(name) => onSubmitRename(f.id, name)}
-                    onCancel={onCancelRename}
-                  />
-                );
-              }
-
               return (
                 <div
                   key={f.id}
@@ -137,7 +110,10 @@ export default React.memo(function WorkspaceFileSelector({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onStartRename(f.id)}
+                    onClick={() => {
+                      setIsDropdownOpen(false);
+                      onStartRename(f.id);
+                    }}
                     className="p-1.5 mr-1.5 shrink-0 text-text-muted hover:text-text-primary hover:bg-surface-elevated active:scale-90 rounded-lg transition-all duration-150 cursor-pointer"
                     title={`Rename ${f.name}`}
                     aria-label={`Rename ${f.name}`}

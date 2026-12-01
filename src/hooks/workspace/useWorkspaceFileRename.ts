@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import type { WorkspaceFile } from '@/lib/db/schemas';
 import { detectLanguage } from '@/lib/code/languages';
 import { validateFileRename } from '@/lib/workspace/file-name';
@@ -11,12 +11,17 @@ export interface UseWorkspaceFileRenameOptions {
 }
 
 /**
- * Owns inline rename state for the workspace file menu: which file is being
- * renamed, validation errors, and applying the new name (and detected language).
+ * Owns workspace file rename state for the shared RenamePrompt: which file is
+ * being renamed, validation errors, and applying the new name (and detected language).
  */
 export function useWorkspaceFileRename({ files, onUpdateFile }: UseWorkspaceFileRenameOptions) {
   const [renamingFileId, setRenamingFileId] = useState<string | null>(null);
   const [renameError, setRenameError] = useState<string | null>(null);
+
+  const renamingFile = useMemo(
+    () => files.find((file) => file.id === renamingFileId) ?? null,
+    [files, renamingFileId],
+  );
 
   const startRename = useCallback((fileId: string) => {
     setRenameError(null);
@@ -55,5 +60,5 @@ export function useWorkspaceFileRename({ files, onUpdateFile }: UseWorkspaceFile
     [files, onUpdateFile, cancelRename],
   );
 
-  return { renamingFileId, renameError, startRename, cancelRename, submitRename };
+  return { renamingFile, renameError, startRename, cancelRename, submitRename };
 }
