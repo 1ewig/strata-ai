@@ -11,7 +11,6 @@ import { useChatInputController } from '@/hooks/chat/useChatInputController';
 
 /** Props for the chat input. */
 interface ChatInputProps {
-  chatId?: string;
   onSendMessage: (text: string, images?: ProcessedImage[], documents?: ProcessedDocument[]) => void;
   onTriggerCompaction?: () => void;
   onStop?: () => void;
@@ -35,7 +34,6 @@ interface ChatInputProps {
  * expanded two-row card with an independent bottom toolbar row.
  */
 export default React.memo(function ChatInput({
-  chatId,
   onSendMessage,
   onTriggerCompaction,
   onStop,
@@ -83,7 +81,6 @@ export default React.memo(function ChatInput({
     handleAttachClick,
     handleSend,
   } = useChatInputController({
-    chatId,
     onSendMessage,
     onTriggerCompaction,
     isLoading,

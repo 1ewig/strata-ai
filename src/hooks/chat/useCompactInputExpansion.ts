@@ -132,7 +132,9 @@ export function useCompactInputExpansion({
     }
 
     if (ta) {
-      ta.style.height = `${Math.min(ta.scrollHeight, MAX_TEXTAREA_HEIGHT)}px`;
+      ta.style.height = !isExpanded && value.length === 0
+        ? ''
+        : `${Math.min(ta.scrollHeight, MAX_TEXTAREA_HEIGHT)}px`;
     }
   }, [
     textareaRef,

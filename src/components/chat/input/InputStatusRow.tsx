@@ -81,7 +81,7 @@ function InputStatusRow({
       onChange={onChange}
       onKeyDown={onKeyDown}
       className={`w-full bg-transparent text-text-primary placeholder-text-muted border-none text-label sm:text-body focus:outline-none resize-none min-h-[28px] max-h-48 py-1 focus:ring-0 disabled:opacity-50 ${
-        isExpanded ? 'leading-relaxed overflow-y-auto' : 'leading-normal overflow-hidden'
+        isExpanded ? 'leading-relaxed overflow-y-auto' : 'leading-normal overflow-hidden placeholder:truncate'
       }`}
     />
   );

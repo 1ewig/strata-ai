@@ -40,30 +40,8 @@ export const WELCOME_MESSAGES: readonly string[] = [
 
 ];
 
-/** Available placeholder prompts for the chat input. */
-export const PLACEHOLDER_PROMPTS: readonly string[] = [
-  'How can Strata help?',
-  'What are you working on?',
-  'Research, write, or build...',
-  'Draft, edit, or search...',
-  'Ask, plan, or create...',
-];
-
-/**
- * Selects a random placeholder prompt index, avoiding picking the same prompt
- * consecutively when multiple options are available.
- *
- * @param excludeIndex - Optional index to avoid selecting
- * @returns A randomized index within PLACEHOLDER_PROMPTS
- */
-export function getRandomPlaceholderIndex(excludeIndex?: number): number {
-  if (PLACEHOLDER_PROMPTS.length <= 1) return 0;
-  let nextIndex: number;
-  do {
-    nextIndex = Math.floor(Math.random() * PLACEHOLDER_PROMPTS.length);
-  } while (excludeIndex !== undefined && nextIndex === excludeIndex);
-  return nextIndex;
-}
+/** Default placeholder prompt for the chat input. */
+export const CHAT_INPUT_PLACEHOLDER = 'Ask Strata';
 
 /**
  * Returns a stable welcome greeting for a given conversation ID using deterministic hashing.

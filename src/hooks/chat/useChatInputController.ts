@@ -8,13 +8,12 @@ import type { ProcessedDocument } from '@/lib/attachments/documents';
 import { useChatInputFileDrop } from './useChatInputFileDrop';
 import { useCompactInputExpansion } from './useCompactInputExpansion';
 import { useChatInput } from '@/contexts/ChatInputContext';
-import { getRandomPlaceholderIndex, PLACEHOLDER_PROMPTS } from '@/constants/prompts';
+import { CHAT_INPUT_PLACEHOLDER } from '@/constants/prompts';
 import { useSlashCommands } from './useSlashCommands';
 import type { SlashCommand } from '@/components/chat/input/SlashCommandMenu';
 import { useRateLimit } from '@/contexts/RateLimitContext';
 
 export interface UseChatInputControllerOptions {
-  chatId?: string;
   onSendMessage: (text: string, images?: ProcessedImage[], documents?: ProcessedDocument[]) => void;
   onTriggerCompaction?: () => void;
   isLoading: boolean;
@@ -34,7 +33,6 @@ export interface UseChatInputControllerOptions {
  * quota copy derivation, slash commands, prompt injection, and send submission.
  */
 export function useChatInputController({
-  chatId,
   onSendMessage,
   onTriggerCompaction,
   isLoading,
@@ -49,17 +47,7 @@ export function useChatInputController({
   const [attachedImages, setAttachedImages] = useState<ProcessedImage[]>([]);
   const [attachedDocuments, setAttachedDocuments] = useState<ProcessedDocument[]>([]);
   const [attachError, setAttachError] = useState<string | null>(null);
-  const [placeholderIndex, setPlaceholderIndex] = useState(() => getRandomPlaceholderIndex());
-  const prevChatIdRef = useRef(chatId);
   const { registerPromptTarget } = useChatInput();
-
-  // Rotate placeholder prompt when switching to a different conversation
-  useEffect(() => {
-    if (prevChatIdRef.current !== chatId) {
-      prevChatIdRef.current = chatId;
-      setPlaceholderIndex((prev) => getRandomPlaceholderIndex(prev));
-    }
-  }, [chatId]);
 
   const { rateLimitData: contextRateLimitData, isQuotaExhausted: contextIsQuotaExhausted } = useRateLimit();
   const rateLimitData = rateLimitDataProp !== undefined ? rateLimitDataProp : contextRateLimitData;
@@ -248,7 +236,7 @@ export function useChatInputController({
     rightSlotRef,
     isExpanded,
     inputValue,
-    placeholder: PLACEHOLDER_PROMPTS[placeholderIndex],
+    placeholder: CHAT_INPUT_PLACEHOLDER,
     attachedImages,
     attachedDocuments,
     attachError,

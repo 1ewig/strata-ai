@@ -129,7 +129,6 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
 
   const chatInputNode = (
     <ChatInput
-      chatId={chatId}
       onSendMessage={handleSendMessage}
       onTriggerCompaction={handleTriggerCompaction}
       onStop={handleStop}
