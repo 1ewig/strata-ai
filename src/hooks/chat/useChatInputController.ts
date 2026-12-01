@@ -6,6 +6,7 @@ import { getModelSupportsVision } from '@/lib/ai/models';
 import type { ProcessedImage } from '@/lib/attachments/images';
 import type { ProcessedDocument } from '@/lib/attachments/documents';
 import { useChatInputFileDrop } from './useChatInputFileDrop';
+import { useCompactInputExpansion } from './useCompactInputExpansion';
 import { useChatInput } from '@/contexts/ChatInputContext';
 import { getRandomPlaceholderIndex, PLACEHOLDER_PROMPTS } from '@/constants/prompts';
 import { useSlashCommands } from './useSlashCommands';
@@ -178,14 +179,19 @@ export function useChatInputController({
     return () => registerPromptTarget(null);
   }, [registerPromptTarget, setSelectedCommandIndex]);
 
-  // Auto-grow textarea up to 160px
-  useEffect(() => {
-    const ta = textareaRef.current;
-    if (ta) {
-      ta.style.height = 'auto';
-      ta.style.height = Math.min(ta.scrollHeight, 160) + 'px';
-    }
-  }, [inputValue]);
+  const {
+    isExpanded,
+    gridRef,
+    leftSlotRef,
+    rightSlotRef,
+  } = useCompactInputExpansion({
+    textareaRef,
+    value: inputValue,
+    hasAttachments: totalAttachedCount > 0,
+    hasAttachError: Boolean(attachError),
+    isBlocked,
+    isCompacting,
+  });
 
   const isCharOverLimit = inputValue.length > MAX_MESSAGE_CHARS;
   const hasContent = inputValue.trim().length > 0 || attachedImages.length > 0 || attachedDocuments.length > 0;
@@ -237,6 +243,10 @@ export function useChatInputController({
   return {
     textareaRef,
     fileInputRef,
+    gridRef,
+    leftSlotRef,
+    rightSlotRef,
+    isExpanded,
     inputValue,
     placeholder: PLACEHOLDER_PROMPTS[placeholderIndex],
     attachedImages,

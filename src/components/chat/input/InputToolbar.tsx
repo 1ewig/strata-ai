@@ -1,16 +1,71 @@
 'use client';
 
 import React from 'react';
-import { ArrowUp, Paperclip, Square } from 'lucide-react';
+import { ArrowUp, Plus, Square } from 'lucide-react';
 import ModelSelectorMenu from './ModelSelectorMenu';
 
-/** Props for the chat input bottom toolbar (attach, drawer, send/stop). */
-interface InputToolbarProps {
+/** Props for the attach trigger button. */
+export interface InputAttachButtonProps {
   isAttachDisabled: boolean;
   isAttachmentCapReached: boolean;
   attachedCount: number;
   maxAttachments: number;
   onAttachClick: () => void;
+}
+
+/**
+ * Compact circular attach button (`+`) with an optional attachment count pill.
+ * Mounted identically in both compact single-row and expanded two-row modes.
+ */
+export const InputAttachButton = React.memo(function InputAttachButton({
+  isAttachDisabled,
+  isAttachmentCapReached,
+  attachedCount,
+  maxAttachments,
+  onAttachClick,
+}: InputAttachButtonProps) {
+  return (
+    <button
+      id="chat-attach-btn"
+      type="button"
+      onClick={onAttachClick}
+      disabled={isAttachDisabled}
+      className={`h-8 rounded-full shrink-0 transition-all duration-150 focus:outline-none flex items-center justify-center gap-1 border border-transparent ${
+        attachedCount > 0 ? 'px-2.5' : 'w-8'
+      } ${
+        isAttachDisabled
+          ? 'text-text-muted cursor-not-allowed opacity-40'
+          : 'group text-text-secondary hover:text-text-primary hover:bg-surface-hover active:scale-95 cursor-pointer'
+      }`}
+      title={
+        isAttachDisabled && isAttachmentCapReached
+          ? `Up to ${maxAttachments} attachments per message`
+          : isAttachDisabled
+            ? 'Attachment unavailable'
+            : 'Attach files (images, PDF, markdown, code, data)'
+      }
+      aria-label="Attach files"
+    >
+      <Plus
+        className={`w-4 h-4 transition-transform duration-150 ${
+          isAttachDisabled ? '' : 'group-hover:scale-110'
+        }`}
+      />
+      {attachedCount > 0 && (
+        <span
+          className={`text-caption font-semibold ${
+            isAttachDisabled ? 'text-text-muted' : 'text-primary'
+          }`}
+        >
+          {attachedCount}/{maxAttachments}
+        </span>
+      )}
+    </button>
+  );
+});
+
+/** Props for the right-side controls (model selector + send/stop button). */
+export interface InputRightControlsProps {
   model?: string;
   thinkingLevel?: string;
   onModelSelect?: (modelId: string) => void;
@@ -27,16 +82,10 @@ interface InputToolbarProps {
 }
 
 /**
- * Row 2 of the chat input: the attach button (with tooltip chain and
- * pending-count badge), the mobile model selector menu trigger, and the
- * send/stop button with its full disabled-state and title logic.
+ * Right-aligned controls shared between compact single-row mode and the
+ * independent bottom row of expanded two-row mode.
  */
-function InputToolbar({
-  isAttachDisabled,
-  isAttachmentCapReached,
-  attachedCount,
-  maxAttachments,
-  onAttachClick,
+export const InputRightControls = React.memo(function InputRightControls({
   model,
   thinkingLevel,
   onModelSelect,
@@ -50,118 +99,63 @@ function InputToolbar({
   isQuotaExhausted,
   isContextWindowExhausted,
   charLimit,
-}: InputToolbarProps) {
+}: InputRightControlsProps) {
   const sendDisabled = !hasContent || isBlocked || isCharOverLimit;
 
   return (
-    <div className="flex items-center justify-between pt-1 gap-2">
-      {/* Left Side: Attach Button & Mobile Model Selector Button */}
-      <div className="flex items-center gap-1.5 shrink-0">
-        {/* Attach Button */}
+    <div className="flex items-center gap-1.5 shrink-0">
+      {model && onModelSelect && onThinkingLevelChange && (
+        <ModelSelectorMenu
+          model={model}
+          thinkingLevel={thinkingLevel || ''}
+          onModelSelect={onModelSelect}
+          onThinkingLevelChange={onThinkingLevelChange}
+          dropDirection="up"
+          align="right"
+          id="chat-model-selector-btn"
+          disabled={isLoading || isCompacting}
+        />
+      )}
+
+      {isLoading && !isCompacting ? (
         <button
-          id="chat-attach-btn"
+          id="chat-stop-btn"
           type="button"
-          onClick={onAttachClick}
-          disabled={isAttachDisabled}
-          className={`p-2 sm:px-3 sm:py-2 rounded-xl shrink-0 transition-all duration-150 focus:outline-none flex items-center gap-1.5 border ${
-            isAttachDisabled
-              ? 'bg-surface-elevated text-text-muted cursor-not-allowed border-edge-raised shadow-none opacity-40'
-              : 'group bg-surface-raised/80 hover:bg-surface-hover text-text-primary hover:border-edge-hover active:scale-95 cursor-pointer border-edge-raised shadow-button'
+          onClick={onStop}
+          aria-label="Stop generating"
+          className="group w-8 h-8 rounded-full shrink-0 transition-all duration-150 focus:outline-none bg-danger hover:bg-danger/90 active:scale-95 cursor-pointer text-surface border border-transparent animate-in fade-in flex items-center justify-center shadow-button"
+          title="Stop generating"
+        >
+          <Square className="w-3.5 h-3.5 fill-surface text-surface group-hover:scale-90 transition-transform duration-150" />
+        </button>
+      ) : (
+        <button
+          id="chat-submit-btn"
+          type="submit"
+          disabled={sendDisabled}
+          aria-label="Send message"
+          className={`group w-8 h-8 rounded-full shrink-0 transition-all duration-150 focus:outline-none flex items-center justify-center border shadow-button ${
+            sendDisabled
+              ? 'bg-surface-elevated text-text-muted cursor-not-allowed border-edge-raised shadow-none'
+              : 'bg-primary hover:bg-primary-hover active:scale-95 text-surface border-transparent cursor-pointer'
           }`}
           title={
             isCompacting
               ? 'Context compaction in progress'
-              : isLoading
-                ? 'Wait for the current response'
-                : isBlocked
-                  ? 'Quota or context limit reached'
-                  : isAttachmentCapReached
-                    ? `Up to ${maxAttachments} attachments per message`
-                    : 'Attach files (images, PDF, markdown, code, data)'
+              : isContextWindowExhausted
+                ? 'Context window reached'
+                : isQuotaExhausted
+                  ? 'Quota limit reached'
+                  : isCharOverLimit
+                    ? `Message exceeds ${charLimit.toLocaleString()} characters`
+                    : !hasContent
+                      ? 'Type a message or attach files to send'
+                      : 'Send message'
           }
-          aria-label="Attach files"
         >
-          <Paperclip
-            className={`w-4 h-4 text-text-muted transition-transform duration-150 ${
-              isAttachDisabled ? '' : 'group-hover:text-primary group-hover:scale-110'
-            }`}
-          />
-          <span
-            className={`hidden sm:inline text-caption font-semibold ${
-              isAttachDisabled ? 'text-text-muted' : 'text-text-primary'
-            }`}
-          >
-            Attach
-          </span>
-          {attachedCount > 0 && (
-            <span
-              className={`text-caption font-bold ${
-                isAttachDisabled ? 'text-text-muted' : 'text-primary'
-              }`}
-            >
-              {attachedCount}/{maxAttachments}
-            </span>
-          )}
+          <ArrowUp className="w-4 h-4 transition-transform duration-150 group-hover:-translate-y-0.5" />
         </button>
-
-        {/* Model Selector Menu Trigger */}
-        {model && onModelSelect && onThinkingLevelChange && (
-          <ModelSelectorMenu
-            model={model}
-            thinkingLevel={thinkingLevel || ''}
-            onModelSelect={onModelSelect}
-            onThinkingLevelChange={onThinkingLevelChange}
-            dropDirection="up"
-            align="left"
-            id="chat-model-selector-btn"
-            disabled={isLoading || isCompacting}
-          />
-        )}
-      </div>
-
-      {/* Right Side: Send / Stop Button */}
-      <div className="flex items-center gap-2 shrink-0 ml-auto">
-        {isLoading && !isCompacting ? (
-          <button
-            id="chat-stop-btn"
-            type="button"
-            onClick={onStop}
-            className="group p-2 sm:px-3.5 sm:py-2 rounded-xl shrink-0 transition-all duration-150 focus:outline-none bg-danger hover:bg-danger/90 active:scale-95 cursor-pointer text-surface border border-transparent animate-in fade-in flex items-center gap-1.5 shadow-button"
-            title="Stop generating"
-          >
-            <Square className="w-3.5 h-3.5 fill-surface text-surface group-hover:scale-90 transition-transform duration-150" />
-            <span className="hidden sm:inline text-caption font-bold">Stop</span>
-          </button>
-        ) : (
-          <button
-            id="chat-submit-btn"
-            type="submit"
-            disabled={sendDisabled}
-            className={`group p-2 sm:px-3.5 sm:py-2 rounded-xl shrink-0 transition-all duration-150 focus:outline-none flex items-center gap-1.5 border shadow-button ${sendDisabled
-                ? 'bg-surface-elevated text-text-muted cursor-not-allowed border-edge-raised shadow-none'
-                : 'bg-primary hover:bg-primary-hover active:scale-95 text-surface border-transparent cursor-pointer'
-              }`}
-            title={
-              isCompacting
-                ? 'Context compaction in progress'
-                : isContextWindowExhausted
-                  ? 'Context window reached'
-                  : isQuotaExhausted
-                    ? 'Quota limit reached'
-                    : isCharOverLimit
-                      ? `Message exceeds ${charLimit.toLocaleString()} characters`
-                      : !hasContent
-                        ? 'Type a message or attach images to send'
-                        : 'Send message'
-            }
-          >
-            <span className="hidden sm:inline text-caption font-bold">Send</span>
-            <ArrowUp className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-y-0.5" />
-          </button>
-        )}
-      </div>
+      )}
     </div>
   );
-}
-
-export default React.memo(InputToolbar);
+});

@@ -108,12 +108,12 @@ export default function ModelSelectorMenu({
             : `Model: ${currentModel?.label || 'Model'}${effortLabel ? ` (${effortLabel} effort)` : ''}`
         }
         onClick={toggleMenu}
-        className={`p-2 sm:px-3 sm:py-2 rounded-xl shrink-0 transition-all duration-150 focus:outline-none flex items-center justify-center sm:justify-start gap-1.5 border select-none ${
+        className={`h-8 w-8 sm:w-auto sm:px-2.5 rounded-full shrink-0 transition-all duration-150 focus:outline-none flex items-center justify-center gap-1.5 border border-transparent select-none ${
           disabled
-            ? 'bg-surface-elevated text-text-muted border-edge-raised shadow-none opacity-40 cursor-not-allowed'
+            ? 'text-text-muted opacity-40 cursor-not-allowed'
             : isOpen
-              ? 'group bg-surface-hover border-edge-hover text-text-bright ring-2 ring-primary/20 shadow-button cursor-pointer'
-              : 'group bg-surface-raised/80 hover:bg-surface-hover text-text-primary hover:border-edge-hover active:scale-95 border-edge-raised shadow-button cursor-pointer'
+              ? 'group bg-surface-hover text-text-bright ring-2 ring-primary/20 cursor-pointer'
+              : 'group text-text-primary hover:bg-surface-hover active:scale-95 cursor-pointer'
         }`}
       >
         {/* Mobile View: Gear Icon */}
@@ -129,23 +129,17 @@ export default function ModelSelectorMenu({
           />
         </div>
 
-        {/* Desktop/Tablet View: Model Name + Effort Badge + Chevron */}
+        {/* Desktop/Tablet View: Model Name + Effort Label + Chevron */}
         <div className="hidden sm:flex items-center gap-1.5">
           <span
-            className={`text-caption font-semibold truncate max-w-[120px] md:max-w-[180px] lg:max-w-[240px] ${
+            className={`text-caption font-semibold truncate max-w-[120px] md:max-w-[160px] lg:max-w-[200px] ${
               disabled ? 'text-text-muted' : 'text-text-primary'
             }`}
           >
             {currentModel?.label || 'Model'}
           </span>
           {effortLabel && (
-            <span
-              className={`text-micro px-1.5 py-0.5 rounded-md border text-text-muted font-medium capitalize shrink-0 ${
-                disabled
-                  ? 'bg-surface-elevated border-edge-raised'
-                  : 'bg-surface-base border-edge-default'
-              }`}
-            >
+            <span className="text-caption font-medium text-text-muted capitalize shrink-0">
               {effortLabel}
             </span>
           )}
