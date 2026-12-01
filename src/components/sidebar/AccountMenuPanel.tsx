@@ -181,7 +181,7 @@ export default function AccountMenuPanel({
           type="button"
           onClick={onSignOutClick}
           disabled={isSigningOut}
-          className={`w-full flex items-center gap-2 px-2.5 ${actionPadding} text-caption font-medium text-danger hover:bg-danger-soft active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-all duration-150 cursor-pointer`}
+          className={`w-full flex items-center justify-center gap-2 px-2.5 ${actionPadding} text-caption font-medium text-danger hover:bg-danger-soft active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-all duration-150 cursor-pointer`}
         >
           {isSigningOut ? (
             <>
