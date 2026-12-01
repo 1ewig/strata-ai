@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronDown, Settings } from 'lucide-react';
+import { ChevronDown, Cpu } from 'lucide-react';
 import { useModelSelectorMenu } from '@/hooks/chat/useModelSelectorMenu';
 import BottomSheet from '@/components/ui/BottomSheet';
 import ModelSelectorPanel from './ModelSelectorPanel';
@@ -17,7 +17,7 @@ interface ModelSelectorMenuProps {
   id?: string;
   className?: string;
   disabled?: boolean;
-  /** Named model + effort trigger. When false, render the compact gear icon. */
+  /** Named model + effort trigger. When false, render the compact engine icon. */
   labeled?: boolean;
 }
 
@@ -80,7 +80,7 @@ export default function ModelSelectorMenu({
 
   return (
     <div ref={menuRef} className={`relative inline-block text-left ${className}`}>
-      {/* TRIGGER: gear when compact on mobile, labeled model name otherwise */}
+      {/* TRIGGER: engine icon when compact on mobile, labeled model name otherwise */}
       <button
         type="button"
         id={id || 'chat-model-selector-btn'}
@@ -128,12 +128,12 @@ export default function ModelSelectorMenu({
             />
           </span>
         ) : (
-          <Settings
-            className={`w-4 h-4 transition-transform duration-200 ${
+          <Cpu
+            className={`w-4 h-4 transition-colors duration-200 ${
               disabled
                 ? 'text-text-muted'
                 : isOpen
-                  ? 'rotate-45 text-primary'
+                  ? 'text-primary'
                   : 'text-text-muted group-hover:text-primary'
             }`}
           />

@@ -70,7 +70,7 @@ export interface InputRightControlsProps {
   thinkingLevel?: string;
   onModelSelect?: (modelId: string) => void;
   onThinkingLevelChange?: (level: string) => void;
-  /** Show the model name + effort trigger instead of the compact gear icon. */
+  /** Show the model name + effort trigger instead of the compact engine icon. */
   labeled?: boolean;
   isLoading: boolean;
   isCompacting: boolean;

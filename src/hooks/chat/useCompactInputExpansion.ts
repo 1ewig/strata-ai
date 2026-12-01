@@ -49,8 +49,9 @@ export function useCompactInputExpansion({
     if (expandOnFocus) setIsComposerHeld(true);
   }, [expandOnFocus]);
 
-  // Release the focus-expand hold on pointerdown outside the composer (not blur —
-  // mobile relatedTarget is often null, and attach/model live inside the grid).
+  // Release the focus-expand hold on pointerdown outside the composer (not on
+  // textarea blur — mobile relatedTarget is often null, and attach/model live
+  // inside the grid). Also blur so focus-within chrome and the keyboard drop.
   useEffect(() => {
     if (!expandOnFocus || !isComposerHeld) return;
 
@@ -59,12 +60,13 @@ export function useCompactInputExpansion({
       if (!target) return;
       if (gridRef.current && !gridRef.current.contains(target)) {
         setIsComposerHeld(false);
+        textareaRef.current?.blur();
       }
     };
 
     document.addEventListener('pointerdown', handlePointerDown);
     return () => document.removeEventListener('pointerdown', handlePointerDown);
-  }, [expandOnFocus, isComposerHeld]);
+  }, [expandOnFocus, isComposerHeld, textareaRef]);
 
   // Re-evaluate compact fit when the input container width changes (viewport/drawer resize).
   useEffect(() => {
