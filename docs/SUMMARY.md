@@ -144,6 +144,11 @@ long-running workspace memory through compaction:
   `flattenMessageSegments` (no `isIntermediate` flag or last-segment heuristics) and rendered by a
   shared `NarrationText` component — non-italic, arrow-marked secondary prose — visually distinct
   from italic reasoning bodies and the 16px final response.
+- **Adaptive Compact Input:** `ChatInput` defaults to a single-row pill (`[Attach] [Input] [Model] [Send]`)
+  and switches via CSS Grid + `useCompactInputExpansion` to a two-row card with an independent
+  bottom toolbar row when text wraps, includes newlines, or holds attachments/status notices.
+  `computeNextExpandedState` (`src/lib/chat/input-layout.ts`) applies a `0.85` width hysteresis
+  ratio so single-mount focus is preserved without boundary oscillation.
 - **Single-Click Auth:** Streamlined Google OAuth login via Better Auth, automatically routing to
   preserved callback URLs.
 - **Unified Page Loaders:** `LoadingScreen` is a minimal CSS-only spinner (no client JS) used by
@@ -167,5 +172,5 @@ long-running workspace memory through compaction:
   carrying model ID, thinking level, and provider for all agent runs and compactions.
 - **Error Classifier:** `classifyProviderError` maps vendor exceptions (safety, rate limit, context
   length, network) to actionable client alerts without leaking raw backend payloads.
-- **Test Suite:** 496 isolated tests across 36 files in `__tests__/` covering routes, tools, engines,
-  rate-limiting, and utilities, run via `bun test --isolate`.
+- **Test Suite:** 516 isolated tests across 39 files in `__tests__/` covering routes, tools, engines,
+  rate-limiting, input layout, and utilities, run via `bun test --isolate`.
