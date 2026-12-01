@@ -75,7 +75,7 @@ export default React.memo(function WorkspaceOverflowMenu({
         <div
           role="menu"
           aria-orientation="vertical"
-          className="absolute right-0 top-full mt-1.5 z-30 min-w-[160px] p-1 rounded-xl bg-surface-elevated/95 backdrop-blur-md border border-edge-raised shadow-card-lg flex flex-col gap-0.5 animate-fade-in"
+          className="absolute right-0 top-full mt-1.5 z-30 min-w-[160px] p-1 rounded-xl bg-surface-elevated border border-edge-raised shadow-card-lg flex flex-col gap-0.5 animate-fade-in"
         >
           {/* Copy Content */}
           <button

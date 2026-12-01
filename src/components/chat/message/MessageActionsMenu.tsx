@@ -155,7 +155,7 @@ export default function MessageActionsMenu({
           style={{ maxHeight: maxMenuHeight ? `${maxMenuHeight}px` : undefined }}
           className={`absolute ${effectiveDirection === 'up' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'} ${
             align === 'left' ? 'left-0' : 'right-0'
-          } z-50 min-w-[170px] max-w-[calc(100vw-32px)] max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain p-1 rounded-xl bg-surface-elevated/95 backdrop-blur-md border border-edge-raised shadow-card-lg flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100`}
+          } z-50 min-w-[170px] max-w-[calc(100vw-32px)] max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain p-1 rounded-xl bg-surface-elevated border border-edge-raised shadow-card-lg flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100`}
         >
           {/* Copy as Markdown */}
           <button

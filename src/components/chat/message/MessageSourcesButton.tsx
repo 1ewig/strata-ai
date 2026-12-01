@@ -57,7 +57,7 @@ export function MessageSourcesButton({ sources, className = '' }: MessageSources
         <div
           role="dialog"
           aria-label="Web Sources"
-          className="absolute bottom-full mb-1.5 left-0 z-50 w-72 sm:w-80 max-w-[calc(100vw-32px)] p-2 rounded-xl bg-surface-elevated/95 backdrop-blur-md border border-edge-raised shadow-card-lg flex flex-col gap-1.5 animate-in fade-in zoom-in-95 duration-100"
+          className="absolute bottom-full mb-1.5 left-0 z-50 w-72 sm:w-80 max-w-[calc(100vw-32px)] p-2 rounded-xl bg-surface-elevated border border-edge-raised shadow-card-lg flex flex-col gap-1.5 animate-in fade-in zoom-in-95 duration-100"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-1.5 py-0.5 text-micro font-mono text-text-muted uppercase tracking-wider border-b border-edge-default/60 pb-1.5">
