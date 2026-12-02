@@ -7,11 +7,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db/database';
 import { useChatSession } from '@/hooks/chat/useChatSession';
 import { useContextWindowMetrics } from '@/hooks/chat/useContextWindowMetrics';
-import { useConversations } from '@/hooks/conversations/useConversations';
-import { useSignOut } from '@/hooks/auth/useAuth';
-import { useTheme } from '@/hooks/common/useTheme';
+import { useConversationsContext } from '@/contexts/ConversationsContext';
 import { useChatUI } from '@/contexts/ChatUIContext';
-import Sidebar from '@/components/sidebar/Sidebar';
 import WorkspaceDrawer from '@/components/workspace/WorkspaceDrawer';
 import ChatPane from '@/components/chat/ChatPane';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
@@ -22,8 +19,9 @@ export interface ChatPageClientProps {
 }
 
 /**
- * Workspace page composer: auth/RLS, session hooks, and the 3-pillar shell.
- * The center column lives in `ChatPane`.
+ * Conversation workspace composer: verifies Dexie RLS ownership, binds
+ * `useChatSession` to the active chat, and renders `ChatPane` + `WorkspaceDrawer`
+ * inside the persistent `ChatShell`.
  */
 export default function ChatPageClient({ chatId }: ChatPageClientProps) {
   const router = useRouter();
@@ -35,18 +33,10 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
     !isSessionPending &&
     userId &&
     currentConv &&
+    currentConv.id === chatId &&
     currentConv.userId &&
     currentConv.userId !== userId
   );
-
-  const { isPending: isSigningOut, handleSignOut } = useSignOut();
-  const { isDark, toggle: toggleTheme } = useTheme();
-
-  React.useEffect(() => {
-    if (!isSessionPending && !session?.user) {
-      router.replace('/auth/signin');
-    }
-  }, [session, isSessionPending, router]);
 
   React.useEffect(() => {
     if (isUnauthorized) {
@@ -88,12 +78,14 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
 
   const {
     conversations,
-    conversationCount,
+    setChatEmptyState,
     handleNewChat,
-    handleDeleteConversation,
     handleRenameConversation,
-    handleTogglePinConversation,
-  } = useConversations(userId, chatId, isNewChat);
+  } = useConversationsContext();
+
+  React.useEffect(() => {
+    setChatEmptyState(chatId, isNewChat);
+  }, [chatId, isNewChat, setChatEmptyState]);
 
   const handleOpenFile = React.useCallback(
     (fileId: string) => {
@@ -103,10 +95,11 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
     [handleSelectFile, openWorkspaceDrawer],
   );
 
-  if (isSessionPending || !session?.user || isUnauthorized) {
+  if (isUnauthorized) {
     return (
       <LoadingScreen
-        message={isUnauthorized ? 'Redirecting to your workspace...' : 'Verifying session...'}
+        className="min-h-0 flex-1"
+        message="Redirecting to your workspace..."
       />
     );
   }
@@ -117,23 +110,7 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
     : activeConversation?.title || 'Chat Workspace';
 
   return (
-    <main className="h-dvh max-h-dvh bg-surface-base text-text-primary flex overflow-hidden font-sans">
-      <Sidebar
-        conversations={conversations}
-        conversationCount={conversationCount}
-        activeConversationId={chatId}
-        onNewChat={handleNewChat}
-        isCurrentChatEmpty={isNewChat}
-        onDelete={handleDeleteConversation}
-        onRename={handleRenameConversation}
-        onTogglePin={handleTogglePinConversation}
-        session={session}
-        isSigningOut={isSigningOut}
-        onSignOut={handleSignOut}
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
-      />
-
+    <>
       <ChatPane
         chatId={chatId}
         isNewChat={isNewChat}
@@ -167,6 +144,6 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
         onDeleteFile={handleDeleteFile}
         isLoading={isLoading}
       />
-    </main>
+    </>
   );
 }

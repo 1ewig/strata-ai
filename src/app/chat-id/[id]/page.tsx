@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import ChatPageClient from '@/components/ChatPageClient';
-import { ChatUIProvider } from '@/contexts/ChatUIContext';
 
 /**
  * Auth-gated workspace URLs must never surface in search results: noindex
@@ -13,15 +12,11 @@ export const metadata: Metadata = {
 };
 
 /**
- * Dynamic chat workspace route: resolves route params on the server,
- * mounts ChatUIProvider for shell state, and delegates state & layout
- * orchestration to ChatPageClient.
+ * Dynamic chat workspace route: resolves route params on the server and
+ * delegates chat state & workspace rendering to ChatPageClient inside the
+ * persistent `ChatLayout`.
  */
 export default async function ChatIdPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: chatId } = await params;
-  return (
-    <ChatUIProvider>
-      <ChatPageClient chatId={chatId} />
-    </ChatUIProvider>
-  );
+  return <ChatPageClient chatId={chatId} />;
 }

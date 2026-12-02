@@ -132,7 +132,18 @@ function ConversationList({
   return (
     <>
       <div className="flex-1 overflow-y-auto p-2 space-y-2 pb-16">
-        {!conversations || conversations.length === 0 ? (
+        {conversations === undefined ? (
+          <div
+            className="px-3 py-6 flex justify-center"
+            role="status"
+            aria-label="Loading conversations"
+          >
+            <div
+              className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"
+              aria-hidden="true"
+            />
+          </div>
+        ) : conversations.length === 0 ? (
           <ConversationSection label="Conversations" trailing={countBadge}>
             <div className="px-3 py-4 text-center text-caption text-text-faint">
               No saved chats yet
