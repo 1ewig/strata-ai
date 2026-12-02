@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db/database';
@@ -12,6 +12,7 @@ import { useCompaction } from './useCompaction';
 import { handleChatError } from '@/agent/client/error-handler';
 import { reconcileFinishedStep } from '@/agent/client/reconciler';
 import { useThrottledMessages } from './useThrottledMessages';
+import { resolveSessionMessages } from '@/lib/chat/hydration';
 import { calculateTokenMetrics, ChatMetadata } from '@/lib/ai/token-usage';
 import { getModelContextWindow } from '@/lib/ai/models';
 import { buildQuotaError } from '@/lib/limits';
@@ -50,15 +51,23 @@ export function useChatSession(chatId: string) {
     checkQuotaStatus,
   } = useRateLimit();
 
-  const dexieMessages = useLiveQuery(
-    () => db.messages.where('chatId').equals(chatId).sortBy('timestamp'),
+  const dexieMessagesQuery = useLiveQuery(
+    () =>
+      db.messages
+        .where('chatId')
+        .equals(chatId)
+        .sortBy('timestamp')
+        .then((messages) => ({ chatId, messages })),
     [chatId],
   );
+  const dexieMessages =
+    dexieMessagesQuery?.chatId === chatId ? dexieMessagesQuery.messages : undefined;
 
-  const currentConv = useLiveQuery(
+  const rawCurrentConv = useLiveQuery(
     () => db.conversations.get(chatId),
     [chatId],
   );
+  const currentConv = rawCurrentConv?.id === chatId ? rawCurrentConv : undefined;
 
   // Modular specialized sub-hooks
   const modelSettings = useModelSettings(chatId, currentConv);
@@ -209,24 +218,29 @@ export function useChatSession(chatId: string) {
     }
   }, [quotaError, chat]);
 
-  const loadedChatIdRef = useRef<string | null>(null);
+  const [hydratedChatId, setHydratedChatId] = useState<string | null>(null);
 
   // Hydrate chat messages from Dexie on mount or chat switch
   useEffect(() => {
-    if (loadedChatIdRef.current !== chatId) {
-      loadedChatIdRef.current = null;
-    }
-
     if (isUnauthorized) {
+      setHydratedChatId(chatId);
       chat.setMessages([]);
       return;
     }
 
-    if (dexieMessages !== undefined && loadedChatIdRef.current === null) {
-      loadedChatIdRef.current = chatId;
+    if (dexieMessages !== undefined && hydratedChatId !== chatId) {
+      setHydratedChatId(chatId);
       chat.setMessages(dexieMessages as any);
     }
-  }, [chatId, dexieMessages, chat, isUnauthorized]);
+  }, [chatId, dexieMessages, hydratedChatId, chat, isUnauthorized]);
+
+  const { messages: resolvedMessages, isMessagesLoading } = resolveSessionMessages({
+    chatId,
+    loadedChatId: hydratedChatId,
+    chatMessages: chat.messages,
+    dexieMessages: dexieMessages as typeof chat.messages | undefined,
+    isUnauthorized,
+  });
 
   const currentConvTitle = currentConv?.title;
 
@@ -235,8 +249,8 @@ export function useChatSession(chatId: string) {
 
   // Accurate active context window metrics and session totals (Claude Code / OpenCode / Codex standard).
   const tokenMetrics = useMemo(
-    () => calculateTokenMetrics(chat.messages as UsageMessage[], contextWindow),
-    [chat.messages, contextWindow],
+    () => calculateTokenMetrics(resolvedMessages as UsageMessage[], contextWindow),
+    [resolvedMessages, contextWindow],
   );
 
   // Refuse further sends in this conversation once active context usage has crossed the model window.
@@ -329,7 +343,7 @@ export function useChatSession(chatId: string) {
   }, [chat.messages, isCompacting, isLoading, setQuotaError, triggerCompaction]);
 
   const isStreaming = chat.status === 'streaming' || isCompacting;
-  const throttledMessages = useThrottledMessages(chat.messages, isStreaming);
+  const throttledMessages = useThrottledMessages(resolvedMessages, isStreaming);
 
   return {
     model: modelSettings.model,
@@ -337,6 +351,7 @@ export function useChatSession(chatId: string) {
     files: workspace.files,
     activeFileId: workspace.activeFileId,
     displayMessages: throttledMessages,
+    isMessagesLoading,
     tokenUsage: tokenMetrics,
     tokenMetrics,
     isContextWindowExhausted,

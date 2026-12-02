@@ -66,6 +66,7 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
     files,
     activeFileId,
     displayMessages,
+    isMessagesLoading,
     tokenUsage,
     isContextWindowExhausted,
     isLoading,
@@ -83,7 +84,7 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
 
   const contextMetrics = useContextWindowMetrics(model, tokenUsage);
 
-  const isNewChat = displayMessages.length === 0 && !isLoading;
+  const isNewChat = !isMessagesLoading && displayMessages.length === 0 && !isLoading;
 
   const {
     conversations,
@@ -111,8 +112,9 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
   }
 
   const activeConversation = conversations?.find((c) => c.id === chatId);
-  const headerTitle =
-    displayMessages.length > 0 ? activeConversation?.title || 'Chat Workspace' : 'Chat Workspace';
+  const headerTitle = isNewChat
+    ? 'Chat Workspace'
+    : activeConversation?.title || 'Chat Workspace';
 
   return (
     <main className="h-dvh max-h-dvh bg-surface-base text-text-primary flex overflow-hidden font-sans">
@@ -135,6 +137,7 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
       <ChatPane
         chatId={chatId}
         isNewChat={isNewChat}
+        isMessagesLoading={isMessagesLoading}
         title={headerTitle}
         conversationTitle={activeConversation?.title}
         files={files}
