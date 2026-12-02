@@ -6,7 +6,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-v4.1.11-38BDF8?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com/)
 [![Runtime](https://img.shields.io/badge/Runtime-Bun%201.4-f472b6?style=for-the-badge&logo=bun)](https://bun.sh/)
-[![Tests](https://img.shields.io/badge/Tests-545%20passing%20(45%20suites)-success?style=for-the-badge&logo=bun)](https://bun.sh/)
+[![Tests](https://img.shields.io/badge/Tests-551%20passing%20(46%20suites)-success?style=for-the-badge&logo=bun)](https://bun.sh/)
 
 **Strata AI** is a conversational workspace studio where AI does not just reply—it builds. 
 
@@ -28,7 +28,7 @@ Switch seamlessly between flagship frontier models like **Gemini 3.5 Flash Lite*
 ![Model Picker, Effort Control and Attachment Entry](public/images/model-selector-menu.webp)
 
 ### 2. Account, Usage & Theme
-Your account lives one click away in the sidebar footer. The account dropup surfaces the signed-in profile, live usage quota across both the rolling 5-hour and 7-day windows with their reset countdowns, a light/dark switch, and sign-out—without ever leaving the conversation.
+Your account lives one click away in the sidebar footer. The trigger shows only the avatar and given name; opening it (dropup on desktop, bottom sheet on mobile) surfaces the signed-in profile, live usage quota across both the rolling 5-hour and 7-day windows with their reset countdowns, a light/dark switch, and sign-out—without ever leaving the conversation.
 
 ![Account Dropup with Usage Quota and Theme Control](public/images/account-menu-usage.webp)
 
@@ -88,7 +88,7 @@ bun run dev          # Launch the dev server at http://localhost:3000
 
 ## Technical Documentation & Invariants
 
-Strata AI is built around a disciplined architecture: zero server actions, local-first client persistence via Dexie, unified SSE streaming with AI SDK 7, rAF-throttled 60fps streaming message rendering, memoized historical turns, GPU-isolated `table-fixed` canvas drawer, atomic sliding-window quotas in PostgreSQL, the custom Milo Design System, and 45 isolated test suites (545 passing tests).
+Strata AI is built around a disciplined architecture: zero server actions, local-first client persistence via Dexie, unified SSE streaming with AI SDK 7, rAF-throttled 60fps streaming message rendering, memoized historical turns, GPU-isolated `table-fixed` canvas drawer, atomic sliding-window quotas in PostgreSQL, the custom Milo Design System, and 46 isolated test suites (551 passing tests).
 
 For comprehensive architectural specifications, data schemas, streaming protocols, and agent operating rules, refer to:
 
@@ -104,7 +104,7 @@ For comprehensive architectural specifications, data schemas, streaming protocol
 | `bun run build` | Build the Next.js application for production (`next build`) |
 | `bun run typecheck` | Fast multi-core type checking via `bun check` |
 | `bun run lint` | Run Oxlint across the codebase |
-| `bun run test` | Run the full test suite with module isolation (`bun test --isolate`, 45 suites, 545 tests) |
+| `bun run test` | Run the full test suite with module isolation (`bun test --isolate`, 46 suites, 551 tests) |
 | `bun run db:migrate` | Initialize or update the PostgreSQL database schema |
 | `bun run db:test` | Run database connection and schema healthcheck |
 

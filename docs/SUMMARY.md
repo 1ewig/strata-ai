@@ -26,11 +26,11 @@ Three design principles explain nearly every architectural decision across the c
 | Directory | Core Responsibilities |
 |---|---|
 | `src/agent/` | Server runner, stream responder, 8 agent tools, system prompts, error classifier |
-| `src/app/` | Thin App Router shells, API route handlers (`/api/agent`, `/api/agent/compact`), root `loading.tsx` |
-| `src/components/` | Presentational React: `chat/` (ChatPane, header, hero, input, message, work, tools), `workspace/`, `sidebar/`, `auth/`, `landing/`, `ui/` |
+| `src/app/` | Thin App Router shells, persistent `chat-id/layout.tsx` workspace, API route handlers (`/api/agent`, `/api/agent/compact`), root `loading.tsx` |
+| `src/components/` | Presentational React: `chat/` (ChatShell, ChatPane, header, hero, input, message, work, tools), `workspace/`, `sidebar/`, `auth/`, `landing/`, `ui/` |
 | `src/hooks/` | State & side-effect owners: chat session, transport, compaction, conversations, auth, common |
-| `src/contexts/` | Scoped providers: `RateLimitContext` (app-wide), `ChatUIContext`, `ChatInputContext` |
-| `src/lib/` | AI catalog, Dexie database, syntax highlighters, limits, and server quota ledger |
+| `src/contexts/` | Scoped providers: `RateLimitContext` (app-wide), `ConversationsContext` (`/chat-id/*` sidebar list), `ChatUIContext`, `ChatInputContext` |
+| `src/lib/` | AI catalog, Dexie database, syntax highlighters, limits, server quota ledger, chat hydration, sheet-gesture |
 | `src/proxy.ts` | Edge middleware enforcing cookie validation and strict HTTP security headers |
 
 ## 3. End-to-End Request Lifecycle
@@ -139,11 +139,23 @@ long-running workspace memory through compaction:
 
 ## 8. UI Shell & Auth Experience
 
+- **Persistent Workspace Shell:** `src/app/chat-id/layout.tsx` wraps `/chat-id/*` in
+  `ChatUIProvider`, `ConversationsProvider`, and `ChatShell`. `ChatShell` verifies the
+  session once at the layout boundary and keeps `Sidebar` mounted across conversation
+  switches so the Dexie conversation list never remounts. `ChatPageClient` is the
+  per-conversation composer: Dexie RLS ownership, `useChatSession`, `ChatPane`, and
+  `WorkspaceDrawer`.
 - **3-Pillar Workspace:** Collapsible `Sidebar` (off-canvas on mobile), central `ChatPane`
-  (header, `StickToBottom` feed, composer), and slide-over `WorkspaceDrawer`. `ChatPageClient`
-  owns session hooks and the shell; `ChatPane` is presentational. Context-window metrics are
-  derived once on the page (`useContextWindowMetrics`) and passed down through `ChatPane` →
-  `MessageList` → the latest assistant message so bubbles stay presentational.
+  (header, `StickToBottom` feed, composer), and slide-over `WorkspaceDrawer`. `ChatPane`
+  is presentational. Context-window metrics are derived once on the page
+  (`useContextWindowMetrics`) and passed down through `ChatPane` → `MessageList` → the
+  latest assistant message so bubbles stay presentational. Empty chats omit the header
+  title; existing chats keep a click-to-rename title.
+- **Chat Switch Hydration:** `resolveSessionMessages` (`src/lib/chat/hydration.ts`)
+  bridges route change, Dexie resolution, and `useChat.setMessages` so an empty hero
+  never flashes over an existing conversation. `ChatPane` shows a feed spinner while
+  messages load, then holds `resize="instant"` for 200ms on feed entry so post-mount
+  Shiki/KaTeX height growth does not spring-scroll the history.
 - **Pre-Answer Folding:** `WorkTimeline` (`src/components/chat/work/`) renders process-timeline
   rows (folded work groups, live thoughts, tool cards, narration). Intermediate narration,
   reasoning accordions, and tool cards fold into a compact `WorkGroupCard` upon completion,
@@ -152,6 +164,8 @@ long-running workspace memory through compaction:
   last-segment heuristics) and rendered by a shared `NarrationText` component — non-italic,
   arrow-marked secondary prose — visually distinct from italic reasoning bodies and the 16px
   final response. `AssistantMessageItem` keeps the answer bubble and footer to itself.
+  After inference finishes, `FileActivityCard` rows sit between the answer and the action
+  bar for files the turn created or edited (renames and deletions are omitted).
 - **Adaptive Compact Input:** `ChatInput` defaults to a single-row pill (`[Attach] [Input] [Model] [Send]`)
   and switches via CSS Grid + `useCompactInputExpansion` to a two-row card with an independent
   bottom toolbar row when text wraps, includes newlines, or holds attachments/status notices.
@@ -159,6 +173,13 @@ long-running workspace memory through compaction:
   not collapse the card or dismiss the keyboard — only the system back gesture does.
   `computeNextExpandedState` (`src/lib/chat/input-layout.ts`) applies a `0.85` width hysteresis
   ratio so desktop single-mount focus is preserved without boundary oscillation.
+- **Responsive Overlays:** On mobile, model settings, slash commands, account, rename,
+  cited sources, and usage all open `BottomSheet` (`src/components/ui/BottomSheet.tsx`) —
+  a portal to `document.body` with a grab handle, centered title, keyboard-aware inset,
+  and drag-to-dismiss (`shouldDismissSheet` in `src/lib/ui/sheet-gesture.ts`). Desktop
+  keeps popovers and dropups. `MessageUsageDetails` ranks occupancy first, this-reply
+  cost as the loud figure, and session totals as quiet meta. The sidebar account trigger
+  shows avatar + given name (or "Account"/"Guest"); email stays inside the opened panel.
 - **Single-Click Auth:** Streamlined Google OAuth login via Better Auth, automatically routing to
   preserved callback URLs.
 - **Unified Page Loaders:** `LoadingScreen` is a minimal CSS-only spinner (no client JS) used by
@@ -172,8 +193,9 @@ long-running workspace memory through compaction:
 - **Numeric Limits (`src/lib/limits.ts`):** Enforces strict guardrails across message length,
   attachment sizes, per-workspace file counts, and character budgets. `NEAR_LIMIT_PERCENT` (80%)
   signals the system prompt and tints the latest message's `MessageUsageButton` trigger to flip into
-  concise, conservative operation (displaying per-reply token/cost stats on every assistant turn and
-  the conversation context bar on the latest turn).
+  concise, conservative operation. Every assistant turn exposes per-reply token/cost stats; the
+  latest turn also shows the conversation occupancy bar, ranked above reply cost, with session
+  totals demoted to quiet meta.
 - **Semantic Tokens:** Built entirely with Tailwind CSS v4 `@theme` design tokens (`surface-base`,
   `surface-elevated`, `text-primary`, `edge-raised`, `accent`). No hardcoded colors or raw utility
   palettes exist in views, ensuring consistent theme adaptation.
@@ -184,5 +206,5 @@ long-running workspace memory through compaction:
   carrying model ID, thinking level, and provider for all agent runs and compactions.
 - **Error Classifier:** `classifyProviderError` maps vendor exceptions (safety, rate limit, context
   length, network) to actionable client alerts without leaking raw backend payloads.
-- **Test Suite:** 545 isolated tests across 45 files in `__tests__/` covering routes, tools, engines,
-  rate-limiting, input layout, and utilities, run via `bun test --isolate`.
+- **Test Suite:** 551 isolated tests across 46 files in `__tests__/` covering routes, tools, engines,
+  rate-limiting, input layout, hydration, sheet-gesture, and utilities, run via `bun test --isolate`.
