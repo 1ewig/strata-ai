@@ -8,9 +8,7 @@ import {
 } from '@/lib/ai/token-usage';
 import type { ContextWindowMetrics } from '@/hooks/chat/useContextWindowMetrics';
 import { StrataIcon } from '@/components/ui/strata-icon';
-import ToolCallCard from './ToolCallCard';
-import ThoughtAccordion from './ThoughtAccordion';
-import WorkGroupCard from './WorkGroupCard';
+import WorkTimeline, { isWorkSegment } from '@/components/chat/work/WorkTimeline';
 import MessageActionsMenu from './MessageActionsMenu';
 import InferenceTimer from './InferenceTimer';
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
@@ -18,7 +16,6 @@ import type { Segment } from '@/agent/client/segments';
 import { useBubbleActionMenu } from '@/hooks/chat/useBubbleActionMenu';
 import MessageSourcesButton from './MessageSourcesButton';
 import MessageUsageButton from './MessageUsageButton';
-import NarrationText from './NarrationText';
 import FileActivityCard from './FileActivityCard';
 import { collectFileActivity } from '@/agent/client/file-activity';
 import { extractWebSourcesFromMessage } from '@/lib/urls';
@@ -35,8 +32,8 @@ export interface AssistantMessageItemProps {
 }
 
 /**
- * Renders a single assistant turn hosting reasoning, tools, work groups,
- * markdown response text, and elapsed inference duration. Pure presentational block.
+ * Renders a single assistant turn: process timeline, final answer, footer
+ * actions, and elapsed inference duration. Pure presentational block.
  */
 function AssistantMessageItem({
   message,
@@ -103,32 +100,15 @@ function AssistantMessageItem({
           const isLastSegment = segIdx === segments.length - 1;
           const isMenuOpen = openMenuKey === seg.key;
 
-          if (seg.type === 'work-group' && seg.items && seg.items.length > 0) {
+          if (isWorkSegment(seg)) {
             return (
-              <WorkGroupCard
+              <WorkTimeline
                 key={seg.key}
-                items={seg.items}
+                segment={seg}
                 isStreaming={isStreaming}
+                isLastSegment={isLastSegment}
               />
             );
-          }
-
-          if (seg.type === 'reasoning' && seg.content) {
-            return (
-              <ThoughtAccordion
-                key={seg.key}
-                text={seg.content}
-                isThinking={isStreaming && isLastSegment}
-              />
-            );
-          }
-
-          if (seg.type === 'tool') {
-            return <ToolCallCard key={seg.key} part={seg.part} />;
-          }
-
-          if (seg.type === 'narration') {
-            return <NarrationText key={seg.key} content={seg.content || ''} />;
           }
 
           if (seg.type === 'text') {
