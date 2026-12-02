@@ -1,13 +1,15 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import type { WorkspaceFile } from '@/lib/db/schemas';
 import type { ConversationTokenMetrics } from '@/lib/ai/token-usage';
 import HeaderSidebarToggles from './HeaderSidebarToggles';
 import ContextWindowIndicator from './ContextWindowIndicator';
 import NewChatButton from './NewChatButton';
 import FilesButton from './FilesButton';
+import ChatRenamePrompt from '@/components/ui/ChatRenamePrompt';
 import { useChatUI } from '@/contexts/ChatUIContext';
+import { useConversationRename } from '@/hooks/conversations/useConversationRename';
 
 /** Props for the ChatHeader component. */
 export interface ChatHeaderProps {
@@ -22,12 +24,18 @@ export interface ChatHeaderProps {
   onNewChat: () => void;
   /** Whether the active conversation is already an unstarted/new chat. */
   isNewChat?: boolean;
+  /** Id of the open conversation; required to rename from the header title. */
+  conversationId?: string;
+  /** Current persisted title used to prefill the rename prompt. */
+  conversationTitle?: string;
+  /** Renames the open conversation. */
+  onRename?: (id: string, newTitle: string) => Promise<void>;
 }
 
 /**
- * Sticky chat header with conversation title, active context window indicator badge
- * with separated hover/tap details popover, workspace files button, mobile sidebar toggle,
- * and mobile new chat button.
+ * Sticky chat header with conversation title (click to rename), active context
+ * window indicator badge with separated hover/tap details popover, workspace
+ * files button, mobile sidebar toggle, and mobile new chat button.
  * Acts as the parent orchestrator for header elements.
  */
 export default React.memo(function ChatHeader({
@@ -38,9 +46,20 @@ export default React.memo(function ChatHeader({
   onOpenDrawer,
   onNewChat,
   isNewChat = false,
+  conversationId,
+  conversationTitle,
+  onRename,
 }: ChatHeaderProps) {
   const { openSidebar, isSidebarCollapsed, expandSidebar, openWorkspaceDrawer } = useChatUI();
   const handleOpenDrawer = onOpenDrawer ?? openWorkspaceDrawer;
+  const { renamingChat, renameError, startRename, cancelRename, submitRename } =
+    useConversationRename(onRename);
+
+  const canRename = Boolean(conversationId && onRename && !isNewChat);
+  const handleTitleClick = useCallback(() => {
+    if (!conversationId) return;
+    startRename({ id: conversationId, title: conversationTitle || 'Untitled Chat' });
+  }, [conversationId, conversationTitle, startRename]);
 
   return (
     <header className={`h-14 border-b ${isNewChat ? 'border-transparent' : 'border-edge-default'} bg-surface-base/80 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between shrink-0 z-40 relative`}>
@@ -55,6 +74,7 @@ export default React.memo(function ChatHeader({
           model={model}
           tokenUsage={tokenUsage}
           showContextWindow={!isNewChat}
+          onTitleClick={canRename ? handleTitleClick : undefined}
         />
       </div>
 
@@ -65,6 +85,13 @@ export default React.memo(function ChatHeader({
         {/* Workspace Files Drawer Button (Visible on all viewports) */}
         <FilesButton files={files} onOpenDrawer={handleOpenDrawer} />
       </div>
+
+      <ChatRenamePrompt
+        renamingChat={renamingChat}
+        error={renameError}
+        onSubmit={submitRename}
+        onCancel={cancelRename}
+      />
     </header>
   );
 });

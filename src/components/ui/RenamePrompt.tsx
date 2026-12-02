@@ -27,6 +27,8 @@ export interface RenamePromptProps {
   onSubmit: (value: string) => void;
   /** Callback fired when the prompt is dismissed. */
   onCancel: () => void;
+  /** When true (default), the pre-filled value is selected on open so typing replaces it. */
+  selectOnOpen?: boolean;
 }
 
 interface RenamePromptFormProps {
@@ -40,6 +42,7 @@ interface RenamePromptFormProps {
   onCancel: () => void;
   /** Dialog shows an icon tile and close button; sheet relies on the grab handle. */
   variant: 'dialog' | 'sheet';
+  selectOnOpen: boolean;
 }
 
 /**
@@ -55,6 +58,7 @@ function RenamePromptForm({
   onSubmit,
   onCancel,
   variant,
+  selectOnOpen,
 }: RenamePromptFormProps) {
   const [value, setValue] = useState(initialValue);
   const [isDirty, setIsDirty] = useState(false);
@@ -67,11 +71,18 @@ function RenamePromptForm({
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
+      const input = inputRef.current;
+      if (!input) return;
+      input.focus();
+      if (selectOnOpen) {
+        input.select();
+      } else {
+        const end = input.value.length;
+        input.setSelectionRange(end, end);
+      }
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [selectOnOpen]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -213,6 +224,7 @@ export default function RenamePrompt({
   cancelLabel = 'Cancel',
   onSubmit,
   onCancel,
+  selectOnOpen = true,
 }: RenamePromptProps) {
   const isHydrated = useHydrated();
   const isMobile = useIsMobile();
@@ -230,6 +242,7 @@ export default function RenamePrompt({
       onSubmit={onSubmit}
       onCancel={onCancel}
       variant={isMobile ? 'sheet' : 'dialog'}
+      selectOnOpen={selectOnOpen}
     />
   );
 

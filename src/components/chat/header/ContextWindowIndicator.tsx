@@ -16,17 +16,20 @@ export interface ContextWindowIndicatorProps {
   tokenUsage?: ConversationTokenMetrics | null;
   /** Whether to render the context-window trigger (hidden on unstarted chats). */
   showContextWindow?: boolean;
+  /** Opens the conversation rename prompt when the title is clicked. */
+  onTitleClick?: () => void;
 }
 
 /**
- * Conversation title paired with the active context window indicator badge and its
- * separated hover/tap details popover.
+ * Conversation title (optionally clickable to rename) paired with the active
+ * context window indicator badge and its separated hover/tap details popover.
  */
 export default function ContextWindowIndicator({
   title,
   model,
   tokenUsage,
   showContextWindow = true,
+  onTitleClick,
 }: ContextWindowIndicatorProps) {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -38,13 +41,27 @@ export default function ContextWindowIndicator({
     setIsPopoverOpen((prev) => !prev);
   };
 
+  const displayTitle = title || 'Chat Workspace';
+  const titleClassName =
+    'text-label font-semibold text-text-primary truncate w-fit max-w-[160px] sm:max-w-md';
+
   return (
     <>
       {/* Conversation title & active context window indicator */}
       <div className="flex flex-col min-w-0">
-        <span className="text-label font-semibold text-text-primary truncate max-w-[160px] sm:max-w-md">
-          {title || 'Chat Workspace'}
-        </span>
+        {onTitleClick ? (
+          <button
+            type="button"
+            onClick={onTitleClick}
+            className={`${titleClassName} min-w-0 text-left rounded-lg hover:text-text-bright transition-colors duration-150 cursor-pointer`}
+            title="Rename chat"
+            aria-label="Rename chat"
+          >
+            {displayTitle}
+          </button>
+        ) : (
+          <span className={titleClassName}>{displayTitle}</span>
+        )}
 
         {/* Interactive Context Window Button (Click/hover on desktop, tap on mobile) */}
         {showContextWindow && (

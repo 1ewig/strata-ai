@@ -172,6 +172,9 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
             onOpenFile={handleOpenFile}
             onNewChat={handleNewChat}
             isNewChat={isNewChat}
+            conversationId={chatId}
+            conversationTitle={activeConversation?.title}
+            onRename={handleRenameConversation}
           />
 
             <StickToBottom
