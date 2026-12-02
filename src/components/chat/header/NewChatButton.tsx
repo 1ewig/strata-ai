@@ -12,30 +12,23 @@ export interface NewChatButtonProps {
 }
 
 /**
- * Mobile-only new chat button. Disabled while already viewing an unstarted chat.
+ * Mobile-only new chat button. Hidden while already viewing an unstarted chat.
  */
 export default function NewChatButton({ onNewChat, isNewChat }: NewChatButtonProps) {
+  if (isNewChat) return null;
+
   return (
     <motion.button
       type="button"
-      disabled={isNewChat}
-      whileHover={isNewChat ? undefined : { scale: 1.05 }}
-      whileTap={isNewChat ? undefined : { scale: 0.92 }}
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.92 }}
       transition={{ type: 'spring', stiffness: 450, damping: 25 }}
       onClick={onNewChat}
-      className={`group md:hidden flex items-center justify-center p-2 rounded-xl border transition-all duration-150 shrink-0 select-none ${
-        isNewChat
-          ? 'border-edge-raised bg-surface-raised/40 text-text-muted opacity-50 cursor-default shadow-none'
-          : 'border-edge-raised hover:border-edge-hover bg-surface-raised/80 hover:bg-surface-hover text-text-primary shadow-button cursor-pointer'
-      }`}
-      title={isNewChat ? 'Already in a new chat' : 'New chat'}
-      aria-label={isNewChat ? 'Already in a new chat' : 'New chat'}
+      className="group md:hidden flex items-center justify-center p-2 rounded-xl border border-edge-raised hover:border-edge-hover bg-surface-raised/80 hover:bg-surface-hover text-text-primary shadow-button transition-all duration-150 shrink-0 select-none cursor-pointer"
+      title="New chat"
+      aria-label="New chat"
     >
-      <Plus
-        className={`w-4 h-4 text-text-muted transition-transform duration-200 ${
-          !isNewChat ? 'group-hover:text-text-primary group-hover:rotate-90' : ''
-        }`}
-      />
+      <Plus className="w-4 h-4 text-text-muted group-hover:text-text-primary group-hover:rotate-90 transition-transform duration-200" />
     </motion.button>
   );
 }

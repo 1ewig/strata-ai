@@ -57,13 +57,13 @@ describe('computeNextExpandedState', () => {
     ).toBe(false);
   });
 
-  it('stays expanded while the composer is held even if the value is empty', () => {
+  it('stays expanded when forceExpanded even if the value is empty', () => {
     expect(
       computeNextExpandedState(
         makeInput({
-          isCurrentlyExpanded: true,
+          isCurrentlyExpanded: false,
           value: '',
-          isComposerHeld: true,
+          forceExpanded: true,
           measuredTextWidth: 0,
           compactInnerWidth: 300,
         }),
@@ -71,24 +71,24 @@ describe('computeNextExpandedState', () => {
     ).toBe(true);
   });
 
-  it('collapses an empty field when the composer is not held', () => {
+  it('collapses an empty field when forceExpanded is off', () => {
     expect(
       computeNextExpandedState(
         makeInput({
           isCurrentlyExpanded: true,
           value: '',
-          isComposerHeld: false,
+          forceExpanded: false,
         }),
       ),
     ).toBe(false);
   });
 
-  it('still expands for attachments and newlines while the composer is held', () => {
+  it('still expands for attachments and newlines when forceExpanded is on', () => {
     expect(
-      computeNextExpandedState(makeInput({ value: '', isComposerHeld: true, hasAttachments: true })),
+      computeNextExpandedState(makeInput({ value: '', forceExpanded: true, hasAttachments: true })),
     ).toBe(true);
     expect(
-      computeNextExpandedState(makeInput({ value: 'line 1\nline 2', isComposerHeld: true })),
+      computeNextExpandedState(makeInput({ value: 'line 1\nline 2', forceExpanded: true })),
     ).toBe(true);
   });
 

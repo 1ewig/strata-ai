@@ -195,39 +195,96 @@ export const attachmentThumbVariants: Variants = {
 };
 
 /**
- * Empty state hero stagger orchestration.
+ * Empty state hero stagger orchestration: calm architectural slide + soft deblur.
  */
 export const heroStaggerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.08,
+      staggerChildren: 0.065,
       delayChildren: 0.02,
     },
   },
 };
 
 export const heroItemVariants: Variants = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 10, filter: 'blur(4px)' },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: {
+      duration: 0.5,
+      ease: EASING_ARCHITECTURAL,
+    },
+  },
+};
+
+/** Keeps the interactive composer sharp (no blur filter) while sliding into place. */
+export const heroInputVariants: Variants = {
+  hidden: { opacity: 0, y: 10 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      type: 'spring',
-      stiffness: 360,
-      damping: 26,
+      duration: 0.48,
+      ease: EASING_ARCHITECTURAL,
+    },
+  },
+};
+
+/** Orchestrates a gentle left-to-right ripple across the suggestion chips. */
+export const heroChipsVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.035,
+    },
+  },
+};
+
+export const heroChipVariants: Variants = {
+  hidden: { opacity: 0, y: 6, filter: 'blur(3px)' },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: {
+      duration: 0.42,
+      ease: EASING_ARCHITECTURAL,
     },
   },
 };
 
 export const emblemPopVariants: Variants = {
-  hidden: { scale: 0.5, opacity: 0, rotate: -10 },
+  hidden: { opacity: 0, y: 8, scale: 0.94, filter: 'blur(6px)' },
   visible: {
-    scale: 1,
     opacity: 1,
-    rotate: 0,
-    transition: { type: 'spring', stiffness: 380, damping: 22 },
+    y: 0,
+    scale: 1,
+    filter: 'blur(0px)',
+    transition: {
+      duration: 0.55,
+      ease: EASING_ARCHITECTURAL,
+    },
+  },
+};
+
+/**
+ * Calm slide + soft deblur for file activity cards revealed when a live turn ends.
+ */
+export const fileActivityRevealVariants: Variants = {
+  hidden: { opacity: 0, y: 6, filter: 'blur(3px)' },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: {
+      duration: 0.4,
+      ease: EASING_ARCHITECTURAL,
+    },
   },
 };
 
@@ -235,9 +292,9 @@ export const emblemPopVariants: Variants = {
  * Interactive button tap/hover presets.
  */
 export const chipHoverProps = {
-  whileHover: { scale: 1.035, y: -1.5 },
-  whileTap: { scale: 0.96 },
-  transition: { duration: 0.12 } as Transition,
+  whileHover: { scale: 1.02, y: -1 },
+  whileTap: { scale: 0.97 },
+  transition: { duration: 0.15 } as Transition,
 };
 
 export const buttonTapProps = {

@@ -24,7 +24,7 @@ function UserMessageItem({ segments }: UserMessageItemProps) {
   return (
     <div
       ref={containerRef}
-      className={`relative flex items-start gap-3.5 flex-row-reverse animate-slide-up ${openMenuKey ? 'z-[35]' : ''
+      className={`relative flex items-start gap-3.5 flex-row-reverse ${openMenuKey ? 'z-[35]' : ''
         }`}
     >
       {/* User Avatar */}
@@ -52,7 +52,7 @@ function UserMessageItem({ segments }: UserMessageItemProps) {
               <div key={seg.key} className="flex flex-col items-end gap-1 w-fit max-w-full">
                 <div
                   onClick={(e) => handleBubbleClick(e, seg.key)}
-                  className={`group/bubble relative rounded-3xl px-5 py-3.5 text-body leading-relaxed transition-all duration-300 bg-primary text-surface border shadow-card animate-slide-up w-fit max-w-full cursor-default select-none ${isActionActive
+                  className={`group/bubble relative rounded-3xl px-5 py-3.5 text-body leading-relaxed transition-all duration-300 bg-primary text-surface border shadow-card w-fit max-w-full cursor-default select-none ${isActionActive
                     ? 'border-primary-hover shadow-glow-primary/30'
                     : 'border-primary hover:border-primary-hover hover:shadow-glow-primary/30'
                     }`}

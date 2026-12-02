@@ -72,6 +72,30 @@ export interface ConversationTokenMetrics {
   modelBreakdowns: ModelUsageStats[];
 }
 
+/** Token usage and estimated cost stats for a single assistant message turn. */
+export interface MessageTokenStats {
+  modelId: string;
+  modelLabel: string;
+  /** Prompt/context input tokens on the final step of this turn. */
+  inputTokens: number;
+  /** Generated output tokens on the final step of this turn. */
+  outputTokens: number;
+  /** Total context tokens at the end of this turn (input + output on the final step). */
+  totalTokens: number;
+  /** Aggregate input tokens across all steps in this turn. */
+  stepInputTokens: number;
+  /** Aggregate output tokens across all steps in this turn. */
+  stepOutputTokens: number;
+  /** Aggregate API tokens consumed across all steps in this turn. */
+  stepTotalTokens: number;
+  /** True when multi-step tool execution consumed more tokens than the final step alone. */
+  hasMultiStepOverhead: boolean;
+  /** Estimated USD cost for this turn based on aggregate step execution usage. */
+  cost: number;
+  /** True when this message is a successful context compaction summary. */
+  isCompactedSummary: boolean;
+}
+
 /**
  * Calculates the dollar cost for a specific model based on input and output tokens.
  * @param modelId - The model ID used for inference.
@@ -100,6 +124,63 @@ export function formatCost(costInUSD: number): string {
   return `$${costInUSD.toFixed(3)}`;
 }
 
+/** Extracts per-turn token counts, model label, and cost from assistant metadata. */
+function resolveTurnUsage(metadata: ChatMetadata) {
+  const usage = metadata.usage!;
+  const inputTokens = usage.inputTokens ?? 0;
+  const outputTokens = usage.outputTokens ?? 0;
+  const totalTokens = usage.totalTokens ?? inputTokens + outputTokens;
+
+  // Multi-step tool calls consume stepTotalUsage across passes; compute cost from execution usage.
+  const stepUsage = metadata.stepTotalUsage;
+  const stepInputTokens = stepUsage?.inputTokens ?? inputTokens;
+  const stepOutputTokens = stepUsage?.outputTokens ?? outputTokens;
+  const stepTotalTokens = stepUsage?.totalTokens ?? totalTokens;
+  const modelId = metadata.modelId || 'gemini-3.5-flash-lite';
+  const modelLabel = MODELS.find((m) => m.id === modelId)?.label || modelId;
+  const cost = calculateTokenCost(modelId, stepInputTokens, stepOutputTokens);
+
+  return {
+    modelId,
+    modelLabel,
+    inputTokens,
+    outputTokens,
+    totalTokens,
+    stepInputTokens,
+    stepOutputTokens,
+    stepTotalTokens,
+    cost,
+  };
+}
+
+/**
+ * Computes per-turn token usage, model metadata, and estimated cost for a single
+ * assistant message.
+ *
+ * @param metadata - Assistant `ChatMetadata` attached at stream completion.
+ * @returns Single-turn stats, or `null` when usage metadata is absent or zero.
+ */
+export function getMessageTokenStats(metadata?: ChatMetadata): MessageTokenStats | null {
+  if (!metadata?.usage) return null;
+
+  const turn = resolveTurnUsage(metadata);
+  const stepTotalTokens =
+    metadata.stepTotalUsage && metadata.stepTotalUsage.totalTokens === undefined
+      ? turn.stepInputTokens + turn.stepOutputTokens
+      : turn.stepTotalTokens;
+
+  if (turn.totalTokens <= 0 && stepTotalTokens <= 0) {
+    return null;
+  }
+
+  return {
+    ...turn,
+    stepTotalTokens,
+    hasMultiStepOverhead: stepTotalTokens > turn.totalTokens,
+    isCompactedSummary: metadata.isCompactedSummary === true && metadata.isCompactionFailed !== true,
+  };
+}
+
 /**
  * Calculates accurate token metrics for a conversation adhering to the
  * Claude Code / OpenCode / Codex active context window paradigm, and groups
@@ -123,6 +204,7 @@ export function calculateTokenMetrics(
   let turnCount = 0;
 
   const modelStatsMap = new Map<string, {
+    modelLabel: string;
     turnCount: number;
     inputTokens: number;
     outputTokens: number;
@@ -132,31 +214,19 @@ export function calculateTokenMetrics(
   }>();
 
   for (const m of messages) {
-    if (m.role !== 'assistant') continue;
-    const usage = m.metadata?.usage;
-    if (!usage) continue;
+    if (m.role !== 'assistant' || !m.metadata?.usage) continue;
 
-    latestUsage = usage;
-    isLatestTurnCompacted = m.metadata?.isCompactedSummary === true && m.metadata?.isCompactionFailed !== true;
+    latestUsage = m.metadata.usage;
+    isLatestTurnCompacted = m.metadata.isCompactedSummary === true && m.metadata.isCompactionFailed !== true;
     turnCount += 1;
 
-    const input = usage.inputTokens ?? 0;
-    const output = usage.outputTokens ?? 0;
-    const total = usage.totalTokens ?? input + output;
-    const apiTotal = m.metadata?.stepTotalUsage?.totalTokens ?? total;
-    const modelId = m.metadata?.modelId || 'gemini-3.5-flash-lite';
+    const turn = resolveTurnUsage(m.metadata);
+    totalOutputTokens += turn.outputTokens;
+    totalApiTokens += turn.stepTotalTokens;
+    totalCost += turn.cost;
 
-    totalOutputTokens += output;
-    totalApiTokens += apiTotal;
-
-    // Multi-step tool calls consume apiTotal tokens across passes; we compute cost from execution usage
-    const stepUsage = m.metadata?.stepTotalUsage;
-    const stepInput = stepUsage?.inputTokens ?? input;
-    const stepOutput = stepUsage?.outputTokens ?? output;
-    const turnCost = calculateTokenCost(modelId, stepInput, stepOutput);
-    totalCost += turnCost;
-
-    const existing = modelStatsMap.get(modelId) || {
+    const existing = modelStatsMap.get(turn.modelId) || {
+      modelLabel: turn.modelLabel,
       turnCount: 0,
       inputTokens: 0,
       outputTokens: 0,
@@ -166,13 +236,13 @@ export function calculateTokenMetrics(
     };
 
     existing.turnCount += 1;
-    existing.inputTokens += stepInput;
-    existing.outputTokens += stepOutput;
-    existing.totalTokens += stepInput + stepOutput;
-    existing.apiTokens += apiTotal;
-    existing.cost += turnCost;
+    existing.inputTokens += turn.stepInputTokens;
+    existing.outputTokens += turn.stepOutputTokens;
+    existing.totalTokens += turn.stepInputTokens + turn.stepOutputTokens;
+    existing.apiTokens += turn.stepTotalTokens;
+    existing.cost += turn.cost;
 
-    modelStatsMap.set(modelId, existing);
+    modelStatsMap.set(turn.modelId, existing);
   }
 
   if (!latestUsage) return null;
@@ -214,15 +284,10 @@ export function calculateTokenMetrics(
   };
 
   const modelBreakdowns: ModelUsageStats[] = Array.from(modelStatsMap.entries()).map(
-    ([id, stats]) => {
-      const option = MODELS.find((m) => m.id === id);
-      const modelLabel = option?.label || id;
-      return {
-        modelId: id,
-        modelLabel,
-        ...stats,
-      };
-    }
+    ([id, stats]) => ({
+      modelId: id,
+      ...stats,
+    })
   );
 
   const modelsUsed = modelBreakdowns.map((m) => m.modelLabel);

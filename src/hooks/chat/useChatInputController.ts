@@ -174,7 +174,6 @@ export function useChatInputController({
     gridRef,
     leftSlotRef,
     rightSlotRef,
-    handleTextareaFocus,
   } = useCompactInputExpansion({
     textareaRef,
     value: inputValue,
@@ -182,7 +181,7 @@ export function useChatInputController({
     hasAttachError: Boolean(attachError),
     isBlocked,
     isCompacting,
-    expandOnFocus: isMobile,
+    forceExpanded: isMobile,
   });
 
   const isCharOverLimit = inputValue.length > MAX_MESSAGE_CHARS;
@@ -240,7 +239,6 @@ export function useChatInputController({
     rightSlotRef,
     isExpanded,
     labeledModelTrigger: isExpanded || !isMobile,
-    handleTextareaFocus,
     inputValue,
     placeholder: CHAT_INPUT_PLACEHOLDER,
     attachedImages,

@@ -15,7 +15,11 @@ export function useBubbleActionMenu() {
     if (!activeBubbleKey && !openMenuKey) return;
 
     const handlePointerDownOutside = (e: MouseEvent | TouchEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target;
+      if (target instanceof Element && target.closest('[data-bottom-sheet="true"]')) {
+        return;
+      }
+      if (containerRef.current && !containerRef.current.contains(target as Node)) {
         setActiveBubbleKey(null);
         setOpenMenuKey(null);
       }

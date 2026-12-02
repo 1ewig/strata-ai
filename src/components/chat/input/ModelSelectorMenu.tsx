@@ -142,7 +142,7 @@ export default function ModelSelectorMenu({
 
       {/* MOBILE: bottom sheet / DESKTOP: popover menu */}
       {isMobile ? (
-        <BottomSheet isOpen={isOpen} onClose={closeMenu} ariaLabel="Model settings">
+        <BottomSheet isOpen={isOpen} onClose={closeMenu} ariaLabel="Model settings" title="Model">
           {panel}
         </BottomSheet>
       ) : (

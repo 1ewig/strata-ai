@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import { CODE_SURFACE } from '@/lib/code/code-surface';
 import { highlightCodeLines } from '@/lib/code/syntax-highlighter';
 
 interface CodeViewerProps {
@@ -25,24 +26,38 @@ export default React.memo(function CodeViewer({
   );
 
   return (
-    <div className="overflow-x-auto w-full font-mono text-label leading-relaxed select-text overscroll-x-contain">
+    <div
+      className="overflow-x-auto w-full font-mono text-label select-text overscroll-x-contain"
+      style={{ lineHeight: CODE_SURFACE.lineHeight }}
+    >
       <table className="w-full border-collapse table-fixed">
         <tbody>
           {lines.map((lineHtml, index) => (
             <tr
               key={index}
-              className="leading-relaxed hover:bg-surface-hover/30 transition-colors [content-visibility:auto] [contain-intrinsic-size:0_26px]"
+              className="hover:bg-surface-hover/30 transition-colors [content-visibility:auto] [contain-intrinsic-size:0_26px]"
             >
               {/* Line Number Gutter */}
               <td
                 aria-hidden="true"
-                className="select-none text-center px-2 py-0 text-text-faint font-mono text-label w-12 whitespace-nowrap border-r border-edge-raised align-top"
+                className="select-none text-center py-0 text-text-faint font-mono text-label whitespace-nowrap border-r border-edge-raised align-top"
+                style={{
+                  width: CODE_SURFACE.gutterWidth,
+                  paddingLeft: CODE_SURFACE.gutterPaddingX,
+                  paddingRight: CODE_SURFACE.gutterPaddingX,
+                }}
               >
                 {index + 1}
               </td>
 
               {/* Highlighted Code Line */}
-              <td className="pl-4 pr-2 py-0 text-text-primary whitespace-pre align-top font-mono text-label">
+              <td
+                className="py-0 text-text-primary whitespace-pre align-top font-mono text-label"
+                style={{
+                  paddingLeft: CODE_SURFACE.codePaddingLeft,
+                  paddingRight: CODE_SURFACE.codePaddingRight,
+                }}
+              >
                 <span dangerouslySetInnerHTML={{ __html: lineHtml || '&nbsp;' }} />
               </td>
             </tr>

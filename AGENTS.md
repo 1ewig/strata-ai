@@ -10,7 +10,7 @@ Always prefer issuing multiple tool calls in parallel within a single turn — e
 
 - **Single Responsibility:** Keep every module focused on one concern. When a component, hook, or file starts doing too much, extract the rest into a co-located file, hook, or helper.
 - **Respect the Layers:** Route files and top-level components compose; hooks (`src/hooks/`) own fetching, Dexie, auth, and router logic; UI components stay presentational and receive data as props. Never bury side effects in the view layer.
-- **Co-locate by Domain:** Group related files in domain folders (`components/chat/header/`, `chat/input/`, `chat/message/`, `chat/tools/`). Shared pure helpers live in `src/lib/`, hooks in `src/hooks/`, contexts in `src/contexts/`, constants in `src/constants/`.
+- **Co-locate by Domain:** Group related files in domain folders (`components/chat/header/`, `chat/input/`, `chat/message/`, `chat/work/`, `chat/tools/`). Shared pure helpers live in `src/lib/`, hooks in `src/hooks/`, contexts in `src/contexts/`, constants in `src/constants/`.
 - **No Duplication or Dead Code:** Extract repeated logic into a shared helper/hook. Delete unused files, shims, and superseded code instead of leaving them behind.
 - **Thin Entry Points:** Keep route files and page shells minimal — they wire pieces together, they don't implement.
 - **Prefer Composition:** Break large components into smaller ones; use scoped contexts for cross-cutting UI state instead of prop drilling.

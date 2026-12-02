@@ -19,22 +19,26 @@ export interface ContextWindowMetrics {
 }
 
 /**
- * Computes context window utilization and token metrics for a selected model and conversation.
+ * Maps session token totals onto the active model's window for UI occupancy.
+ * Returns `null` until a turn has reported usage, so callers can pass the
+ * result straight down without a second guard.
  */
 export function useContextWindowMetrics(
   model?: string,
   tokenUsage?: ConversationTokenMetrics | null
-): ContextWindowMetrics {
+): ContextWindowMetrics | null {
   return useMemo(() => {
+    if (!tokenUsage) return null;
+
     const modelOption = MODELS.find((m) => m.id === model) || MODELS[0];
     const { contextWindow } = modelOption;
 
-    const activeTokens = tokenUsage?.active.totalTokens ?? 0;
-    const inputTokens = tokenUsage?.active.inputTokens ?? 0;
-    const outputTokens = tokenUsage?.active.outputTokens ?? 0;
-    const totalApiUsage = tokenUsage?.session.totalApiTokens ?? activeTokens;
-    const totalCost = tokenUsage?.totalCost ?? 0;
-    const modelBreakdowns = tokenUsage?.modelBreakdowns ?? [];
+    const activeTokens = tokenUsage.active.totalTokens;
+    const inputTokens = tokenUsage.active.inputTokens;
+    const outputTokens = tokenUsage.active.outputTokens;
+    const totalApiUsage = tokenUsage.session.totalApiTokens;
+    const totalCost = tokenUsage.totalCost;
+    const modelBreakdowns = tokenUsage.modelBreakdowns;
 
     const pct =
       contextWindow > 0

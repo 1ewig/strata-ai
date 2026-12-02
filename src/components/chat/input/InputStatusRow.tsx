@@ -16,7 +16,6 @@ interface InputStatusRowProps {
   charLimit: number;
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
-  onFocus?: () => void;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
 }
 
@@ -38,7 +37,6 @@ function InputStatusRow({
   charLimit,
   onChange,
   onKeyDown,
-  onFocus,
   textareaRef,
 }: InputStatusRowProps) {
   if (isCompacting) {
@@ -82,9 +80,10 @@ function InputStatusRow({
       value={value}
       onChange={onChange}
       onKeyDown={onKeyDown}
-      onFocus={onFocus}
-      className={`w-full bg-transparent text-text-primary placeholder-text-muted border-none text-label sm:text-body focus:outline-none resize-none min-h-[28px] max-h-48 py-1 focus:ring-0 disabled:opacity-50 ${
-        isExpanded ? 'leading-relaxed overflow-y-auto' : 'leading-normal overflow-hidden placeholder:truncate'
+      className={`w-full bg-transparent text-text-primary placeholder-text-muted border-none text-label sm:text-body focus:outline-none resize-none min-h-[28px] max-h-48 focus:ring-0 disabled:opacity-50 ${
+        isExpanded
+          ? 'leading-relaxed overflow-y-auto pt-1 pb-0'
+          : 'leading-normal overflow-hidden placeholder:truncate py-1'
       }`}
     />
   );

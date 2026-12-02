@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import type { Conversation } from '@/lib/db/database';
-import RenamePrompt from '@/components/ui/RenamePrompt';
-import { validateChatTitle } from '@/lib/chat/title';
+import ChatRenamePrompt from '@/components/ui/ChatRenamePrompt';
+import { useConversationRename } from '@/hooks/conversations/useConversationRename';
 import ConversationItem from './ConversationItem';
 import ConversationSection from './ConversationSection';
 
@@ -37,8 +37,8 @@ function ConversationList({
   onRequestDelete,
 }: ConversationListProps) {
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
-  const [renamingChat, setRenamingChat] = useState<Conversation | null>(null);
-  const [renameError, setRenameError] = useState<string | null>(null);
+  const { renamingChat, renameError, startRename, cancelRename, submitRename } =
+    useConversationRename(onRename);
   const menuContainerRef = useRef<HTMLDivElement>(null);
 
   // Close the 3-dots overflow popover when clicking outside or pressing Escape
@@ -63,31 +63,13 @@ function ConversationList({
     };
   }, []);
 
-  const handleStartRename = useCallback((conv: Conversation) => {
-    setRenameError(null);
-    setRenamingChat(conv);
-    setActiveMenuId(null);
-  }, []);
-
-  const handleSubmitRename = useCallback(
-    (rawTitle: string) => {
-      if (!renamingChat) return;
-      const result = validateChatTitle(rawTitle);
-      if (!result.ok) {
-        setRenameError(result.error);
-        return;
-      }
-      void onRename?.(renamingChat.id, result.title);
-      setRenamingChat(null);
-      setRenameError(null);
+  const handleStartRename = useCallback(
+    (conv: Conversation) => {
+      startRename({ id: conv.id, title: conv.title || 'Untitled Chat' });
+      setActiveMenuId(null);
     },
-    [renamingChat, onRename],
+    [startRename],
   );
-
-  const handleCancelRename = useCallback(() => {
-    setRenamingChat(null);
-    setRenameError(null);
-  }, []);
 
   const handleToggleMenu = useCallback((id: string) => {
     setActiveMenuId((prev) => (prev === id ? null : id));
@@ -150,7 +132,18 @@ function ConversationList({
   return (
     <>
       <div className="flex-1 overflow-y-auto p-2 space-y-2 pb-16">
-        {!conversations || conversations.length === 0 ? (
+        {conversations === undefined ? (
+          <div
+            className="px-3 py-6 flex justify-center"
+            role="status"
+            aria-label="Loading conversations"
+          >
+            <div
+              className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"
+              aria-hidden="true"
+            />
+          </div>
+        ) : conversations.length === 0 ? (
           <ConversationSection label="Conversations" trailing={countBadge}>
             <div className="px-3 py-4 text-center text-caption text-text-faint">
               No saved chats yet
@@ -175,14 +168,11 @@ function ConversationList({
         )}
       </div>
 
-      <RenamePrompt
-        isOpen={Boolean(renamingChat)}
-        title="Rename Chat"
-        label="Chat title"
-        initialValue={renamingChat?.title || 'Untitled Chat'}
+      <ChatRenamePrompt
+        renamingChat={renamingChat}
         error={renameError}
-        onSubmit={handleSubmitRename}
-        onCancel={handleCancelRename}
+        onSubmit={submitRename}
+        onCancel={cancelRename}
       />
     </>
   );

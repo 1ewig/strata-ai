@@ -11,11 +11,8 @@ export interface InputExpansionStateInput {
   hasAttachError: boolean;
   isBlocked: boolean;
   isCompacting: boolean;
-  /**
-   * True while the mobile composer should stay expanded after textarea focus
-   * (cleared on pointerdown outside the composer, not on blur).
-   */
-  isComposerHeld?: boolean;
+  /** When true (mobile), the composer stays in two-row mode regardless of content. */
+  forceExpanded?: boolean;
   /** True when the compact single-row textarea wraps onto a second line. */
   isCompactOverflowing: boolean;
   /** Measured single-line width of `value` in px, or null if unavailable. */
@@ -39,16 +36,16 @@ export function computeNextExpandedState({
   hasAttachError,
   isBlocked,
   isCompacting,
-  isComposerHeld = false,
+  forceExpanded = false,
   isCompactOverflowing,
   measuredTextWidth,
   compactInnerWidth,
 }: InputExpansionStateInput): boolean {
-  if (hasAttachments || hasAttachError || isBlocked || isCompacting) {
+  if (forceExpanded || hasAttachments || hasAttachError || isBlocked || isCompacting) {
     return true;
   }
 
-  if (value.includes('\n') || isComposerHeld) {
+  if (value.includes('\n')) {
     return true;
   }
 

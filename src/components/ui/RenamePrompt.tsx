@@ -27,6 +27,8 @@ export interface RenamePromptProps {
   onSubmit: (value: string) => void;
   /** Callback fired when the prompt is dismissed. */
   onCancel: () => void;
+  /** When true (default), the pre-filled value is selected on open so typing replaces it. */
+  selectOnOpen?: boolean;
 }
 
 interface RenamePromptFormProps {
@@ -40,6 +42,7 @@ interface RenamePromptFormProps {
   onCancel: () => void;
   /** Dialog shows an icon tile and close button; sheet relies on the grab handle. */
   variant: 'dialog' | 'sheet';
+  selectOnOpen: boolean;
 }
 
 /**
@@ -55,6 +58,7 @@ function RenamePromptForm({
   onSubmit,
   onCancel,
   variant,
+  selectOnOpen,
 }: RenamePromptFormProps) {
   const [value, setValue] = useState(initialValue);
   const [isDirty, setIsDirty] = useState(false);
@@ -67,11 +71,18 @@ function RenamePromptForm({
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
+      const input = inputRef.current;
+      if (!input) return;
+      input.focus();
+      if (selectOnOpen) {
+        input.select();
+      } else {
+        const end = input.value.length;
+        input.setSelectionRange(end, end);
+      }
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [selectOnOpen]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -81,11 +92,7 @@ function RenamePromptForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      {isSheet ? (
-        <h3 id={titleId} className="px-1 pt-1 text-subheading font-display font-bold text-text-bright">
-          {title}
-        </h3>
-      ) : (
+      {isSheet ? null : (
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-primary-soft text-primary border border-primary/30">
@@ -106,7 +113,7 @@ function RenamePromptForm({
         </div>
       )}
 
-      <div className={isSheet ? 'mt-4 px-1' : 'mt-4'}>
+      <div className={isSheet ? 'px-1' : 'mt-4'}>
         <label htmlFor={inputId} className="block text-label font-medium text-text-secondary">
           {label}
         </label>
@@ -213,6 +220,7 @@ export default function RenamePrompt({
   cancelLabel = 'Cancel',
   onSubmit,
   onCancel,
+  selectOnOpen = true,
 }: RenamePromptProps) {
   const isHydrated = useHydrated();
   const isMobile = useIsMobile();
@@ -230,12 +238,13 @@ export default function RenamePrompt({
       onSubmit={onSubmit}
       onCancel={onCancel}
       variant={isMobile ? 'sheet' : 'dialog'}
+      selectOnOpen={selectOnOpen}
     />
   );
 
   if (isMobile) {
     return (
-      <BottomSheet isOpen={isOpen} onClose={onCancel} ariaLabel={title} autoFocus={false}>
+      <BottomSheet isOpen={isOpen} onClose={onCancel} ariaLabel={title} title={title} autoFocus={false}>
         <div className="px-1 pb-1">{form}</div>
       </BottomSheet>
     );
