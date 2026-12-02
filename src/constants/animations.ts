@@ -273,6 +273,22 @@ export const emblemPopVariants: Variants = {
 };
 
 /**
+ * Calm slide + soft deblur for file activity cards revealed when a live turn ends.
+ */
+export const fileActivityRevealVariants: Variants = {
+  hidden: { opacity: 0, y: 6, filter: 'blur(3px)' },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: {
+      duration: 0.4,
+      ease: EASING_ARCHITECTURAL,
+    },
+  },
+};
+
+/**
  * Interactive button tap/hover presets.
  */
 export const chipHoverProps = {

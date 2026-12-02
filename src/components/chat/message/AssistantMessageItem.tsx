@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   type ChatMessage,
   type ChatMetadata,
@@ -19,6 +20,7 @@ import MessageUsageButton from './MessageUsageButton';
 import FileActivityCard from './FileActivityCard';
 import { collectFileActivity } from '@/agent/client/file-activity';
 import { extractWebSourcesFromMessage } from '@/lib/urls';
+import { fileActivityRevealVariants } from '@/constants/animations';
 
 export interface AssistantMessageItemProps {
   message: ChatMessage;
@@ -49,28 +51,43 @@ function AssistantMessageItem({
     containerRef,
   } = useBubbleActionMenu();
 
+  const [prevStreaming, setPrevStreaming] = useState(isStreaming);
+  const [revealFileCards, setRevealFileCards] = useState(false);
+  if (prevStreaming !== isStreaming) {
+    setPrevStreaming(isStreaming);
+    if (prevStreaming && !isStreaming) {
+      setRevealFileCards(true);
+    } else if (isStreaming) {
+      setRevealFileCards(false);
+    }
+  }
+
   const sources = React.useMemo(() => {
     return extractWebSourcesFromMessage(message);
   }, [message]);
 
   const fileActivity = React.useMemo(() => {
-    return collectFileActivity(message);
-  }, [message]);
+    return isStreaming ? [] : collectFileActivity(message);
+  }, [isStreaming, message]);
 
-  const hasTextSegment = segments.some((seg) => seg.type === 'text');
   const lastSegment = segments[segments.length - 1];
   const hasTextFooter = lastSegment?.type === 'text' && Boolean(lastSegment.content);
   const hasUsageData = Boolean(messageStats || contextMetrics);
-  // Claude-style placement: rows sit between the final response and its action
-  // bar when the turn ends with text; otherwise they trail the segments.
-  const inlineActivity =
-    fileActivity.length > 0 && hasTextSegment ? (
-      <FileActivityCard activity={fileActivity} onOpenFile={onOpenFile} />
+  // Claude-style placement: rows appear only after inference finishes, sitting
+  // between the final response and its action bar (or trailing non-text turns).
+  const activityNode =
+    !isStreaming && fileActivity.length > 0 ? (
+      <motion.div
+        variants={fileActivityRevealVariants}
+        initial={revealFileCards ? 'hidden' : false}
+        animate="visible"
+        className="w-full"
+      >
+        <FileActivityCard activity={fileActivity} onOpenFile={onOpenFile} />
+      </motion.div>
     ) : null;
-  const trailingActivity =
-    fileActivity.length > 0 && !hasTextSegment ? (
-      <FileActivityCard activity={fileActivity} onOpenFile={onOpenFile} />
-    ) : null;
+  const inlineActivity = hasTextFooter ? activityNode : null;
+  const trailingActivity = !hasTextFooter ? activityNode : null;
 
   const renderUsageButton = (key: string) => (
     <MessageUsageButton
