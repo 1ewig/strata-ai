@@ -63,19 +63,20 @@ export default React.memo(function ChatHeader({
           isSidebarCollapsed={isSidebarCollapsed}
           onExpandSidebar={expandSidebar}
         />
-        {canRename ? (
-          <button
-            type="button"
-            onClick={handleTitleClick}
-            className={`${titleClassName} min-w-0 text-left rounded-lg hover:text-text-bright transition-colors duration-150 cursor-pointer`}
-            title="Rename chat"
-            aria-label="Rename chat"
-          >
-            {displayTitle}
-          </button>
-        ) : (
-          <span className={titleClassName}>{displayTitle}</span>
-        )}
+        {!isNewChat &&
+          (canRename ? (
+            <button
+              type="button"
+              onClick={handleTitleClick}
+              className={`${titleClassName} min-w-0 text-left rounded-lg hover:text-text-bright transition-colors duration-150 cursor-pointer`}
+              title="Rename chat"
+              aria-label="Rename chat"
+            >
+              {displayTitle}
+            </button>
+          ) : (
+            <span className={titleClassName}>{displayTitle}</span>
+          ))}
       </div>
 
       {/* Right Side Buttons */}

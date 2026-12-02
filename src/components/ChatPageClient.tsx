@@ -105,9 +105,7 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
   }
 
   const activeConversation = conversations?.find((c) => c.id === chatId);
-  const headerTitle = isNewChat
-    ? 'Chat Workspace'
-    : activeConversation?.title || 'Chat Workspace';
+  const headerTitle = activeConversation?.title || 'Chat Workspace';
 
   return (
     <>
