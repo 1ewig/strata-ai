@@ -18,6 +18,8 @@ export interface MessageUsageButtonProps {
   isOpen?: boolean;
   /** Callback fired when the popover/sheet requests an open-state change. */
   onOpenChange?: (open: boolean) => void;
+  /** Horizontal anchor edge for the desktop popover. */
+  align?: 'left' | 'right';
   className?: string;
 }
 
@@ -30,6 +32,7 @@ function MessageUsageButton({
   contextMetrics,
   isOpen: controlledIsOpen,
   onOpenChange,
+  align = 'left',
   className = '',
 }: MessageUsageButtonProps) {
   const [internalIsOpen, setInternalIsOpen] = useState(false);
@@ -94,7 +97,9 @@ function MessageUsageButton({
             role="dialog"
             aria-label="Token usage"
             onClick={(e) => e.stopPropagation()}
-            className="absolute bottom-full mb-1.5 left-0 z-50 w-72 max-w-[calc(100vw-32px)] max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain p-3.5 rounded-xl bg-surface-raised border border-edge-raised shadow-card-lg text-text-primary text-caption font-sans animate-in fade-in zoom-in-95 duration-100"
+            className={`absolute bottom-full mb-1.5 ${
+              align === 'right' ? 'right-0' : 'left-0'
+            } z-50 w-72 max-w-[calc(100vw-32px)] max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain p-3.5 rounded-xl bg-surface-raised border border-edge-raised shadow-card-lg text-text-primary text-caption font-sans animate-in fade-in zoom-in-95 duration-100`}
           >
             <MessageUsageDetails messageStats={messageStats} contextMetrics={contextMetrics} />
           </div>

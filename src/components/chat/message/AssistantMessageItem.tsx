@@ -89,6 +89,7 @@ function AssistantMessageItem({
       contextMetrics={contextMetrics}
       isOpen={openMenuKey === key}
       onOpenChange={(open) => setOpenMenuKey(open ? key : null)}
+      align="right"
     />
   );
 
@@ -160,18 +161,20 @@ function AssistantMessageItem({
                 {isLastSegment && inlineActivity}
 
                 {isLastSegment && !isStreaming && textContent && (
-                  <div className="flex items-center justify-start gap-1 pt-1.5 pb-0.5">
-                    <MessageActionsMenu
-                      textContent={textContent}
-                      isOpen={isMenuOpen}
-                      onOpenChange={(open) => setOpenMenuKey(open ? seg.key : null)}
-                      align="left"
-                      direction="up"
-                    />
+                  <div className="w-full flex items-center justify-between gap-2 pt-1.5 pb-0.5">
                     {sources.length > 0 && (
                       <MessageSourcesButton sources={sources} />
                     )}
-                    {hasUsageData && renderUsageButton(`${seg.key}:usage`)}
+                    <div className="ml-auto flex items-center gap-1 shrink-0">
+                      {hasUsageData && renderUsageButton(`${seg.key}:usage`)}
+                      <MessageActionsMenu
+                        textContent={textContent}
+                        isOpen={isMenuOpen}
+                        onOpenChange={(open) => setOpenMenuKey(open ? seg.key : null)}
+                        align="right"
+                        direction="up"
+                      />
+                    </div>
                   </div>
                 )}
               </div>
@@ -184,9 +187,13 @@ function AssistantMessageItem({
         {trailingActivity}
 
         {!isStreaming && !hasTextFooter && (hasUsageData || sources.length > 0) && (
-          <div className="flex items-center justify-start gap-1 pt-1 pb-0.5">
+          <div className="w-full flex items-center justify-between gap-2 pt-1 pb-0.5">
             {sources.length > 0 && <MessageSourcesButton sources={sources} />}
-            {hasUsageData && renderUsageButton('usage')}
+            {hasUsageData && (
+              <div className="ml-auto flex items-center gap-1 shrink-0">
+                {renderUsageButton('usage')}
+              </div>
+            )}
           </div>
         )}
 
