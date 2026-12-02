@@ -86,16 +86,20 @@ function MessageUsageButton({
       </button>
 
       {isMobile ? (
-        <BottomSheet isOpen={isOpen} onClose={() => setIsOpen(false)} ariaLabel="Token usage">
+        <BottomSheet isOpen={isOpen} onClose={() => setIsOpen(false)} ariaLabel="Usage">
           <div className="px-1 pb-2 text-caption text-text-primary font-sans">
-            <MessageUsageDetails messageStats={messageStats} contextMetrics={contextMetrics} />
+            <MessageUsageDetails
+              messageStats={messageStats}
+              contextMetrics={contextMetrics}
+              touch
+            />
           </div>
         </BottomSheet>
       ) : (
         isOpen && (
           <div
             role="dialog"
-            aria-label="Token usage"
+            aria-label="Usage"
             onClick={(e) => e.stopPropagation()}
             className={`absolute bottom-full mb-1.5 ${
               align === 'right' ? 'right-0' : 'left-0'
