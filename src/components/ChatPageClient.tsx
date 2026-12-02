@@ -9,6 +9,7 @@ import { useSession } from '@/lib/auth/client';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db/database';
 import { useChatSession } from '@/hooks/chat/useChatSession';
+import { useContextWindowMetrics } from '@/hooks/chat/useContextWindowMetrics';
 import { useConversations } from '@/hooks/conversations/useConversations';
 import { useSignOut } from '@/hooks/auth/useAuth';
 import { useTheme } from '@/hooks/common/useTheme';
@@ -92,6 +93,8 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
     handleModelSelect,
     handleThinkingLevelChange,
   } = useChatSession(chatId);
+
+  const contextMetrics = useContextWindowMetrics(model, tokenUsage);
 
   const isNewChat = displayMessages.length === 0 && !isLoading;
 
@@ -191,8 +194,7 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
                       <MessageList
                         messages={displayMessages}
                         isLoading={isLoading}
-                        model={model}
-                        tokenUsage={tokenUsage}
+                        contextMetrics={contextMetrics}
                         messagesEndRef={messagesEndRef}
                         onOpenFile={handleOpenFile}
                       />

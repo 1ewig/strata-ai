@@ -2,7 +2,12 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
-import type { ChatMessage, ChatMetadata, ConversationTokenMetrics } from '@/lib/ai/token-usage';
+import {
+  getMessageTokenStats,
+  type ChatMessage,
+  type ChatMetadata,
+} from '@/lib/ai/token-usage';
+import type { ContextWindowMetrics } from '@/hooks/chat/useContextWindowMetrics';
 import { StrataIcon } from '@/components/ui/strata-icon';
 import CompactionDivider from './CompactionDivider';
 import UserMessageItem from './UserMessageItem';
@@ -13,8 +18,8 @@ import { heroItemVariants } from '@/constants/animations';
 export interface MessageListProps {
   messages: ChatMessage[];
   isLoading: boolean;
-  model?: string;
-  tokenUsage?: ConversationTokenMetrics | null;
+  /** Conversation occupancy, already resolved by the page. Latest assistant only. */
+  contextMetrics?: ContextWindowMetrics | null;
   messagesEndRef: React.RefObject<HTMLDivElement | null>;
   onOpenFile?: (fileId: string) => void;
 }
@@ -22,8 +27,7 @@ export interface MessageListProps {
 interface MessageRowProps {
   message: ChatMessage;
   isStreaming: boolean;
-  activeModel?: string;
-  conversationTokenUsage?: ConversationTokenMetrics | null;
+  contextMetrics?: ContextWindowMetrics | null;
   className?: string;
   onOpenFile?: (fileId: string) => void;
 }
@@ -37,8 +41,7 @@ const MessageRow = React.memo(
   function MessageRow({
     message,
     isStreaming,
-    activeModel,
-    conversationTokenUsage,
+    contextMetrics,
     className = '',
     onOpenFile,
   }: MessageRowProps) {
@@ -46,6 +49,13 @@ const MessageRow = React.memo(
     const segments = React.useMemo(
       () => flattenMessageSegments(message, isStreaming),
       [message, isStreaming],
+    );
+    const messageStats = React.useMemo(
+      () =>
+        message.role === 'assistant'
+          ? getMessageTokenStats(message.metadata as ChatMetadata | undefined)
+          : null,
+      [message.role, message.metadata],
     );
 
     if (isUser) {
@@ -62,8 +72,8 @@ const MessageRow = React.memo(
           message={message}
           segments={segments}
           isStreaming={isStreaming}
-          activeModel={activeModel}
-          conversationTokenUsage={conversationTokenUsage}
+          messageStats={messageStats}
+          contextMetrics={contextMetrics}
           onOpenFile={onOpenFile}
         />
       </div>
@@ -72,8 +82,7 @@ const MessageRow = React.memo(
   (prev, next) =>
     prev.message === next.message &&
     prev.isStreaming === next.isStreaming &&
-    prev.activeModel === next.activeModel &&
-    prev.conversationTokenUsage === next.conversationTokenUsage &&
+    prev.contextMetrics === next.contextMetrics &&
     prev.className === next.className &&
     prev.onOpenFile === next.onOpenFile,
 );
@@ -86,8 +95,7 @@ const MessageRow = React.memo(
 function MessageList({
   messages,
   isLoading,
-  model,
-  tokenUsage,
+  contextMetrics,
   messagesEndRef,
   onOpenFile,
 }: MessageListProps) {
@@ -138,8 +146,7 @@ function MessageList({
             <MessageRow
               message={message}
               isStreaming={isLastAssistant}
-              activeModel={idx === lastAssistantIdx ? model : undefined}
-              conversationTokenUsage={idx === lastAssistantIdx ? tokenUsage : undefined}
+              contextMetrics={idx === lastAssistantIdx ? contextMetrics : undefined}
               className={rowMargin}
               onOpenFile={onOpenFile}
             />
