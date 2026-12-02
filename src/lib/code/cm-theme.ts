@@ -11,6 +11,7 @@ import type { Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
+import { CODE_SURFACE } from './code-surface';
 
 /** Chrome: layout, gutters, selection, and the in-editor search panel. */
 export const strataEditorBaseTheme = EditorView.theme({
@@ -28,14 +29,14 @@ export const strataEditorBaseTheme = EditorView.theme({
     // Let the drawer body own scrolling instead of nesting a second scroller.
     overflow: 'visible',
     fontFamily: 'var(--font-mono)',
-    lineHeight: '1.75',
+    lineHeight: CODE_SURFACE.lineHeight,
   },
   '.cm-content': {
-    padding: '0.75rem 0',
+    padding: '0',
     caretColor: 'var(--color-primary)',
   },
   '.cm-line': {
-    padding: '0 0.75rem',
+    padding: `0 ${CODE_SURFACE.codePaddingRight} 0 ${CODE_SURFACE.codePaddingLeft}`,
   },
   '.cm-cursor, .cm-dropCursor': {
     borderLeftColor: 'var(--color-primary)',
@@ -53,8 +54,8 @@ export const strataEditorBaseTheme = EditorView.theme({
     borderRight: '1px solid var(--color-edge-raised)',
   },
   '.cm-lineNumbers .cm-gutterElement': {
-    padding: '0 0.75rem 0 0.5rem',
-    minWidth: '2.5rem',
+    padding: `0 ${CODE_SURFACE.gutterPaddingX}`,
+    minWidth: CODE_SURFACE.gutterWidth,
     textAlign: 'center',
   },
   '.cm-activeLineGutter': {
