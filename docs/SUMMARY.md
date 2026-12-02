@@ -136,10 +136,11 @@ long-running workspace memory through compaction:
 
 ## 8. UI Shell & Auth Experience
 
-- **3-Pillar Workspace:** Collapsible `Sidebar` (off-canvas on mobile), central `StickToBottom`
-  message viewport, and slide-over `WorkspaceDrawer`.
+- **3-Pillar Workspace:** Collapsible `Sidebar` (off-canvas on mobile), central `ChatPane`
+  (header, `StickToBottom` feed, composer), and slide-over `WorkspaceDrawer`. `ChatPageClient`
+  owns session hooks and the shell; `ChatPane` is presentational.
 - **Pre-Answer Folding:** Intermediate narration, reasoning accordions, and tool cards fold into a
-  compact `WorkGroupCard` upon completion, keeping the chat feed focused on the final answer.
+  compact `WorkGroupCard` (`src/components/chat/work/`) upon completion, keeping the chat feed focused on the final answer.
   Pre-tool/pre-reasoning text is classified as a first-class `narration` segment in
   `flattenMessageSegments` (no `isIntermediate` flag or last-segment heuristics) and rendered by a
   shared `NarrationText` component — non-italic, arrow-marked secondary prose — visually distinct
