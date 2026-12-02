@@ -62,12 +62,7 @@ function WorkGroupCard({ items, isStreaming = false }: WorkGroupCardProps) {
   if (visibleItems.length === 0) return null;
 
   return (
-    <motion.div
-      variants={toolEntranceVariants}
-      initial="hidden"
-      animate="visible"
-      className="w-full text-caption"
-    >
+    <div className="w-full text-caption">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-fit flex items-center gap-1.5 py-1 text-text-secondary hover:text-text-primary active:scale-[0.99] transition-all duration-150 text-left text-caption cursor-pointer group"
@@ -155,7 +150,7 @@ function WorkGroupCard({ items, isStreaming = false }: WorkGroupCardProps) {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }
 
