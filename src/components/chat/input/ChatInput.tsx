@@ -54,7 +54,6 @@ export default React.memo(function ChatInput({
     rightSlotRef,
     isExpanded,
     labeledModelTrigger,
-    handleTextareaFocus,
     inputValue,
     placeholder,
     attachedImages,
@@ -123,7 +122,7 @@ export default React.memo(function ChatInput({
         {...dragHandlers}
         className={`relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center ${
           isExpanded
-            ? 'gap-x-2 gap-y-2 rounded-2xl md:rounded-3xl px-3.5 pt-3 pb-2.5 sm:px-4 sm:pt-3.5 sm:pb-3'
+            ? 'gap-x-2 gap-y-0 rounded-2xl md:rounded-3xl px-3.5 pt-3 pb-2.5 sm:px-4 sm:pt-3.5 sm:pb-3'
             : 'gap-x-1.5 sm:gap-x-2 rounded-full px-2.5 py-1.5 sm:px-3 sm:py-2'
         } bg-surface-raised/95 dark:bg-surface-raised/90 backdrop-blur-xl border ${
           isCompacting
@@ -159,7 +158,7 @@ export default React.memo(function ChatInput({
 
         {/* Pending attachments (always forces expanded mode) */}
         {hasPendingAttachmentsOrError && (
-          <div className="col-span-3 min-w-0">
+          <div className="col-span-3 min-w-0 mb-2">
             <AttachmentPreviews
               images={attachedImages}
               documents={attachedDocuments}
@@ -185,7 +184,6 @@ export default React.memo(function ChatInput({
             charLimit={MAX_MESSAGE_CHARS}
             onChange={handleInput}
             onKeyDown={handleKeyDown}
-            onFocus={handleTextareaFocus}
             textareaRef={textareaRef}
           />
         </div>
@@ -193,7 +191,7 @@ export default React.memo(function ChatInput({
         {/* Left Control Slot: Attach Button */}
         <div
           ref={leftSlotRef}
-          className={isExpanded ? 'col-start-1 justify-self-start pt-0.5' : 'col-start-1 row-start-1 shrink-0'}
+          className={isExpanded ? 'col-start-1 justify-self-start' : 'col-start-1 row-start-1 shrink-0'}
         >
           <InputAttachButton
             isAttachDisabled={isAttachDisabled}
@@ -209,7 +207,7 @@ export default React.memo(function ChatInput({
           ref={rightSlotRef}
           className={
             isExpanded
-              ? 'col-start-3 justify-self-end pt-0.5 shrink-0'
+              ? 'col-start-3 justify-self-end shrink-0'
               : 'col-start-3 row-start-1 justify-self-end shrink-0'
           }
         >
