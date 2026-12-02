@@ -81,6 +81,14 @@ function AssistantMessageItem({
     />
   );
 
+  const renderSourcesButton = (key: string) => (
+    <MessageSourcesButton
+      sources={sources}
+      isOpen={openMenuKey === key}
+      onOpenChange={(open) => setOpenMenuKey(open ? key : null)}
+    />
+  );
+
   return (
     <div
       ref={containerRef}
@@ -133,9 +141,7 @@ function AssistantMessageItem({
 
                 {isLastSegment && !isStreaming && textContent && (
                   <div className="flex items-center justify-start gap-1 pt-1.5 pb-0.5">
-                    {sources.length > 0 && (
-                      <MessageSourcesButton sources={sources} />
-                    )}
+                    {sources.length > 0 && renderSourcesButton(`${seg.key}:sources`)}
                     {hasUsageData && renderUsageButton(`${seg.key}:usage`)}
                     <MessageActionsMenu
                       textContent={textContent}
@@ -157,7 +163,7 @@ function AssistantMessageItem({
 
         {!isStreaming && !hasTextFooter && (hasUsageData || sources.length > 0) && (
           <div className="flex items-center justify-start gap-1 pt-1 pb-0.5">
-            {sources.length > 0 && <MessageSourcesButton sources={sources} />}
+            {sources.length > 0 && renderSourcesButton('sources')}
             {hasUsageData && renderUsageButton('usage')}
           </div>
         )}
