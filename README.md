@@ -90,7 +90,7 @@ bun run dev          # Launch the dev server at http://localhost:3000
 
 Strata AI is built around a disciplined architecture: zero server actions, local-first client persistence via Dexie, unified SSE streaming with AI SDK 7, rAF-throttled 60fps streaming message rendering, memoized historical turns, GPU-isolated `table-fixed` canvas drawer, atomic sliding-window quotas in PostgreSQL, the custom Milo Design System, and 46 isolated test suites (556 passing tests).
 
-For a current picture of how Strata is put together, see:
+For a map of the codebase, see:
 
 👉 **[docs/SUMMARY.md](docs/SUMMARY.md)**
 
