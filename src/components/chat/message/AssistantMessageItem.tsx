@@ -2,12 +2,11 @@
 
 import React from 'react';
 import {
-  getMessageTokenStats,
   type ChatMessage,
   type ChatMetadata,
-  type ConversationTokenMetrics,
+  type MessageTokenStats,
 } from '@/lib/ai/token-usage';
-import { useContextWindowMetrics } from '@/hooks/chat/useContextWindowMetrics';
+import type { ContextWindowMetrics } from '@/hooks/chat/useContextWindowMetrics';
 import { StrataIcon } from '@/components/ui/strata-icon';
 import ToolCallCard from './ToolCallCard';
 import ThoughtAccordion from './ThoughtAccordion';
@@ -28,10 +27,10 @@ export interface AssistantMessageItemProps {
   message: ChatMessage;
   segments: Segment[];
   isStreaming?: boolean;
-  /** Active conversation model id (passed only on the latest assistant message). */
-  activeModel?: string;
-  /** Conversation-level token metrics (passed only on the latest assistant message). */
-  conversationTokenUsage?: ConversationTokenMetrics | null;
+  /** Per-turn stats derived by the message row from this turn's metadata. */
+  messageStats?: MessageTokenStats | null;
+  /** Conversation occupancy, passed only on the latest assistant message. */
+  contextMetrics?: ContextWindowMetrics | null;
   onOpenFile?: (fileId: string) => void;
 }
 
@@ -43,8 +42,8 @@ function AssistantMessageItem({
   message,
   segments,
   isStreaming = false,
-  activeModel,
-  conversationTokenUsage,
+  messageStats,
+  contextMetrics,
   onOpenFile,
 }: AssistantMessageItemProps) {
   const {
@@ -60,13 +59,6 @@ function AssistantMessageItem({
   const fileActivity = React.useMemo(() => {
     return collectFileActivity(message);
   }, [message]);
-
-  const messageStats = React.useMemo(() => {
-    return getMessageTokenStats(message.metadata as ChatMetadata | undefined);
-  }, [message.metadata]);
-
-  const resolvedContextMetrics = useContextWindowMetrics(activeModel, conversationTokenUsage);
-  const contextMetrics = conversationTokenUsage ? resolvedContextMetrics : null;
 
   const hasTextSegment = segments.some((seg) => seg.type === 'text');
   const lastSegment = segments[segments.length - 1];
@@ -89,7 +81,6 @@ function AssistantMessageItem({
       contextMetrics={contextMetrics}
       isOpen={openMenuKey === key}
       onOpenChange={(open) => setOpenMenuKey(open ? key : null)}
-      align="right"
     />
   );
 
@@ -161,20 +152,18 @@ function AssistantMessageItem({
                 {isLastSegment && inlineActivity}
 
                 {isLastSegment && !isStreaming && textContent && (
-                  <div className="w-full flex items-center justify-between gap-2 pt-1.5 pb-0.5">
+                  <div className="flex items-center justify-start gap-1 pt-1.5 pb-0.5">
                     {sources.length > 0 && (
                       <MessageSourcesButton sources={sources} />
                     )}
-                    <div className="ml-auto flex items-center gap-1 shrink-0">
-                      {hasUsageData && renderUsageButton(`${seg.key}:usage`)}
-                      <MessageActionsMenu
-                        textContent={textContent}
-                        isOpen={isMenuOpen}
-                        onOpenChange={(open) => setOpenMenuKey(open ? seg.key : null)}
-                        align="right"
-                        direction="up"
-                      />
-                    </div>
+                    {hasUsageData && renderUsageButton(`${seg.key}:usage`)}
+                    <MessageActionsMenu
+                      textContent={textContent}
+                      isOpen={isMenuOpen}
+                      onOpenChange={(open) => setOpenMenuKey(open ? seg.key : null)}
+                      align="left"
+                      direction="up"
+                    />
                   </div>
                 )}
               </div>
@@ -187,13 +176,9 @@ function AssistantMessageItem({
         {trailingActivity}
 
         {!isStreaming && !hasTextFooter && (hasUsageData || sources.length > 0) && (
-          <div className="w-full flex items-center justify-between gap-2 pt-1 pb-0.5">
+          <div className="flex items-center justify-start gap-1 pt-1 pb-0.5">
             {sources.length > 0 && <MessageSourcesButton sources={sources} />}
-            {hasUsageData && (
-              <div className="ml-auto flex items-center gap-1 shrink-0">
-                {renderUsageButton('usage')}
-              </div>
-            )}
+            {hasUsageData && renderUsageButton('usage')}
           </div>
         )}
 
