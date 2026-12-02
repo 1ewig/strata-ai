@@ -27,7 +27,7 @@ Three design principles explain nearly every architectural decision across the c
 |---|---|
 | `src/agent/` | Server runner, stream responder, 8 agent tools, system prompts, error classifier |
 | `src/app/` | Thin App Router shells, API route handlers (`/api/agent`, `/api/agent/compact`), root `loading.tsx` |
-| `src/components/` | Presentational React: `chat/` (header, hero, input, message, tools), `workspace/`, `sidebar/`, `auth/`, `landing/`, `ui/` |
+| `src/components/` | Presentational React: `chat/` (ChatPane, header, hero, input, message, work, tools), `workspace/`, `sidebar/`, `auth/`, `landing/`, `ui/` |
 | `src/hooks/` | State & side-effect owners: chat session, transport, compaction, conversations, auth, common |
 | `src/contexts/` | Scoped providers: `RateLimitContext` (app-wide), `ChatUIContext`, `ChatInputContext` |
 | `src/lib/` | AI catalog, Dexie database, syntax highlighters, limits, and server quota ledger |
@@ -93,10 +93,13 @@ The UI consumes a structured Server-Sent Events (SSE) stream:
   synchronous `PrismJS`.
 - **CodeMirror Edit Mode:** Editing a file swaps the viewer for a dynamically imported CodeMirror 6
   instance (`CodeMirrorEditor` → `CodeMirrorSurface`), so the editor bundle never ships with the
-  initial drawer payload. Chrome and syntax colors come from `@theme` tokens via `src/lib/code/cm-theme.ts`,
-  keeping read and edit modes on one palette across both themes. Grammar resolution is pure and
-  unit-tested (`src/lib/code/editor-language.ts`); renaming a file reconfigures a language
-  `Compartment` in place, and `useCodeMirror` enforces the character cap with a transaction filter.
+  initial drawer payload. Syntax colors come from `@theme` tokens via `src/lib/code/cm-theme.ts`.
+  Shared gutter chrome (line height, gutter width, padding) lives in `CODE_SURFACE`
+  (`src/lib/code/code-surface.ts`) as concrete rem strings so CodeMirror's constructable stylesheet
+  and the viewer's inline table styles stay aligned — CSS variables do not resolve inside
+  CodeMirror's adopted sheets. Grammar resolution is pure and unit-tested
+  (`src/lib/code/editor-language.ts`); renaming a file reconfigures a language `Compartment` in
+  place, and `useCodeMirror` enforces the character cap with a transaction filter.
 
 ## 6. Context Compaction Architecture
 
@@ -138,20 +141,24 @@ long-running workspace memory through compaction:
 
 - **3-Pillar Workspace:** Collapsible `Sidebar` (off-canvas on mobile), central `ChatPane`
   (header, `StickToBottom` feed, composer), and slide-over `WorkspaceDrawer`. `ChatPageClient`
-  owns session hooks and the shell; `ChatPane` is presentational.
-- **Pre-Answer Folding:** Intermediate narration, reasoning accordions, and tool cards fold into a
-  compact `WorkGroupCard` (`src/components/chat/work/`) upon completion, keeping the chat feed focused on the final answer.
-  Pre-tool/pre-reasoning text is classified as a first-class `narration` segment in
-  `flattenMessageSegments` (no `isIntermediate` flag or last-segment heuristics) and rendered by a
-  shared `NarrationText` component — non-italic, arrow-marked secondary prose — visually distinct
-  from italic reasoning bodies and the 16px final response.
+  owns session hooks and the shell; `ChatPane` is presentational. Context-window metrics are
+  derived once on the page (`useContextWindowMetrics`) and passed down through `ChatPane` →
+  `MessageList` → the latest assistant message so bubbles stay presentational.
+- **Pre-Answer Folding:** `WorkTimeline` (`src/components/chat/work/`) renders process-timeline
+  rows (folded work groups, live thoughts, tool cards, narration). Intermediate narration,
+  reasoning accordions, and tool cards fold into a compact `WorkGroupCard` upon completion,
+  keeping the chat feed focused on the final answer. Pre-tool/pre-reasoning text is classified
+  as a first-class `narration` segment in `flattenMessageSegments` (no `isIntermediate` flag or
+  last-segment heuristics) and rendered by a shared `NarrationText` component — non-italic,
+  arrow-marked secondary prose — visually distinct from italic reasoning bodies and the 16px
+  final response. `AssistantMessageItem` keeps the answer bubble and footer to itself.
 - **Adaptive Compact Input:** `ChatInput` defaults to a single-row pill (`[Attach] [Input] [Model] [Send]`)
   and switches via CSS Grid + `useCompactInputExpansion` to a two-row card with an independent
   bottom toolbar row when text wraps, includes newlines, or holds attachments/status notices.
-  On mobile, focusing the textarea also expands the card and swaps the engine icon for the labeled
-  model switcher until pointerdown outside the composer. `computeNextExpandedState`
-  (`src/lib/chat/input-layout.ts`) applies a `0.85` width hysteresis ratio so single-mount
-  focus is preserved without boundary oscillation.
+  On mobile the composer is always expanded (`forceExpanded: isMobile`), so tapping outside does
+  not collapse the card or dismiss the keyboard — only the system back gesture does.
+  `computeNextExpandedState` (`src/lib/chat/input-layout.ts`) applies a `0.85` width hysteresis
+  ratio so desktop single-mount focus is preserved without boundary oscillation.
 - **Single-Click Auth:** Streamlined Google OAuth login via Better Auth, automatically routing to
   preserved callback URLs.
 - **Unified Page Loaders:** `LoadingScreen` is a minimal CSS-only spinner (no client JS) used by
@@ -177,5 +184,5 @@ long-running workspace memory through compaction:
   carrying model ID, thinking level, and provider for all agent runs and compactions.
 - **Error Classifier:** `classifyProviderError` maps vendor exceptions (safety, rate limit, context
   length, network) to actionable client alerts without leaking raw backend payloads.
-- **Test Suite:** 516 isolated tests across 39 files in `__tests__/` covering routes, tools, engines,
+- **Test Suite:** 545 isolated tests across 45 files in `__tests__/` covering routes, tools, engines,
   rate-limiting, input layout, and utilities, run via `bun test --isolate`.
