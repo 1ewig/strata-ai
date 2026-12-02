@@ -28,7 +28,7 @@ export interface AccountMenuProps {
 
 /**
  * Unified account menu for the sidebar footer.
- * Features an account bar trigger that opens a floating dropup (a bottom sheet on mobile)
+ * Features a compact avatar trigger that opens a floating dropup (a bottom sheet on mobile)
  * containing:
  * 1. Account profile details
  * 2. Usage quota status (5-hour and 7-day windows + reset countdown)
@@ -57,8 +57,10 @@ export default function AccountMenu({
   const { rateLimitData, isQuotaExhausted } = useRateLimit();
 
   const user = session?.user;
-  const displayName = user?.name || user?.email?.split('@')[0] || 'User';
-  const initial = displayName.charAt(0).toUpperCase();
+  const givenName = user?.name?.trim().split(/\s+/)[0];
+  const displayName = user?.name?.trim() || user?.email?.split('@')[0] || 'User';
+  const triggerLabel = user ? givenName || 'Account' : 'Guest';
+  const initial = (givenName || user?.email || 'U').charAt(0).toUpperCase();
 
   const handleSignOutClick = () => {
     closeMenu();
@@ -121,30 +123,23 @@ export default function AccountMenu({
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
           aria-haspopup="dialog"
-          className="group w-full flex items-center justify-between p-2 rounded-lg bg-surface-base hover:bg-surface-hover/50 active:scale-[0.98] border border-edge-default transition-all duration-150 text-left cursor-pointer"
+          aria-label="Account menu"
+          className="group w-full flex items-center gap-2 p-1.5 pr-2 rounded-lg hover:bg-surface-hover/50 active:scale-[0.98] border border-transparent hover:border-edge-default transition-all duration-150 text-left cursor-pointer"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            {user ? (
-              <div className="w-7 h-7 rounded-full bg-primary-soft border border-primary/40 text-primary font-bold text-label flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-                {initial}
-              </div>
-            ) : (
-              <div className="w-7 h-7 rounded-full bg-surface-elevated border border-edge-default text-text-muted flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-                <UserIcon className="w-3.5 h-3.5" />
-              </div>
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="text-label font-semibold text-text-bright truncate leading-none">
-                {user ? displayName : 'Guest'}
-              </p>
-              <p className="text-micro text-text-muted truncate mt-0.5 leading-none">
-                {user ? user.email : 'Settings & Quota'}
-              </p>
+          {user ? (
+            <div className="w-7 h-7 rounded-full bg-primary-soft border border-primary/40 text-primary font-bold text-label flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+              {initial}
             </div>
-          </div>
-
+          ) : (
+            <div className="w-7 h-7 rounded-full bg-surface-elevated border border-edge-default text-text-muted flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+              <UserIcon className="w-3.5 h-3.5" />
+            </div>
+          )}
+          <span className="min-w-0 flex-1 text-caption font-semibold text-text-primary truncate">
+            {triggerLabel}
+          </span>
           <ChevronUp
-            className={`w-3.5 h-3.5 text-text-muted transition-transform duration-200 shrink-0 ml-2 ${
+            className={`w-3.5 h-3.5 text-text-muted transition-transform duration-200 shrink-0 ${
               isOpen ? 'rotate-180 text-text-primary' : ''
             }`}
           />
