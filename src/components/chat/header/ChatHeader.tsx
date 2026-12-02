@@ -2,9 +2,7 @@
 
 import React, { useCallback } from 'react';
 import type { WorkspaceFile } from '@/lib/db/schemas';
-import type { ConversationTokenMetrics } from '@/lib/ai/token-usage';
 import HeaderSidebarToggles from './HeaderSidebarToggles';
-import ContextWindowIndicator from './ContextWindowIndicator';
 import NewChatButton from './NewChatButton';
 import FilesButton from './FilesButton';
 import ChatRenamePrompt from '@/components/ui/ChatRenamePrompt';
@@ -15,11 +13,6 @@ import { useConversationRename } from '@/hooks/conversations/useConversationRena
 export interface ChatHeaderProps {
   title?: string;
   files?: WorkspaceFile[];
-  activeFileId?: string | null;
-  model?: string;
-  thinkingLevel?: string;
-  tokenUsage?: ConversationTokenMetrics | null;
-  onOpenFile?: (fileId: string) => void;
   onOpenDrawer?: () => void;
   onNewChat: () => void;
   /** Whether the active conversation is already an unstarted/new chat. */
@@ -33,16 +26,13 @@ export interface ChatHeaderProps {
 }
 
 /**
- * Sticky chat header with conversation title (click to rename), active context
- * window indicator badge with separated hover/tap details popover, workspace
+ * Sticky chat header with conversation title (click to rename), workspace
  * files button, mobile sidebar toggle, and mobile new chat button.
  * Acts as the parent orchestrator for header elements.
  */
 export default React.memo(function ChatHeader({
   title,
   files,
-  model,
-  tokenUsage,
   onOpenDrawer,
   onNewChat,
   isNewChat = false,
@@ -61,6 +51,10 @@ export default React.memo(function ChatHeader({
     startRename({ id: conversationId, title: conversationTitle || 'Untitled Chat' });
   }, [conversationId, conversationTitle, startRename]);
 
+  const displayTitle = title || 'Chat Workspace';
+  const titleClassName =
+    'text-label font-semibold text-text-primary truncate w-fit max-w-[160px] sm:max-w-md';
+
   return (
     <header className={`h-14 border-b ${isNewChat ? 'border-transparent' : 'border-edge-default'} bg-surface-base/80 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between shrink-0 z-40 relative`}>
       <div className="flex items-center gap-2 min-w-0">
@@ -69,13 +63,19 @@ export default React.memo(function ChatHeader({
           isSidebarCollapsed={isSidebarCollapsed}
           onExpandSidebar={expandSidebar}
         />
-        <ContextWindowIndicator
-          title={title}
-          model={model}
-          tokenUsage={tokenUsage}
-          showContextWindow={!isNewChat}
-          onTitleClick={canRename ? handleTitleClick : undefined}
-        />
+        {canRename ? (
+          <button
+            type="button"
+            onClick={handleTitleClick}
+            className={`${titleClassName} min-w-0 text-left rounded-lg hover:text-text-bright transition-colors duration-150 cursor-pointer`}
+            title="Rename chat"
+            aria-label="Rename chat"
+          >
+            {displayTitle}
+          </button>
+        ) : (
+          <span className={titleClassName}>{displayTitle}</span>
+        )}
       </div>
 
       {/* Right Side Buttons */}

@@ -163,7 +163,9 @@ long-running workspace memory through compaction:
 
 - **Numeric Limits (`src/lib/limits.ts`):** Enforces strict guardrails across message length,
   attachment sizes, per-workspace file counts, and character budgets. `NEAR_LIMIT_PERCENT` (80%)
-  signals both the system prompt and UI meter to flip into concise, conservative operation.
+  signals the system prompt and tints the latest message's `MessageUsageButton` trigger to flip into
+  concise, conservative operation (displaying per-reply token/cost stats on every assistant turn and
+  the conversation context bar on the latest turn).
 - **Semantic Tokens:** Built entirely with Tailwind CSS v4 `@theme` design tokens (`surface-base`,
   `surface-elevated`, `text-primary`, `edge-raised`, `accent`). No hardcoded colors or raw utility
   palettes exist in views, ensuring consistent theme adaptation.

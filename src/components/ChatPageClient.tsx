@@ -165,11 +165,6 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
           <ChatHeader
             title={headerTitle}
             files={files}
-            activeFileId={activeFileId}
-            model={model}
-            thinkingLevel={thinkingLevel}
-            tokenUsage={tokenUsage}
-            onOpenFile={handleOpenFile}
             onNewChat={handleNewChat}
             isNewChat={isNewChat}
             conversationId={chatId}
