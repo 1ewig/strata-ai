@@ -1,12 +1,15 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'motion/react';
+import { motion, MotionConfig } from 'motion/react';
 import { StrataIcon } from '@/components/ui/strata-icon';
 import { useChatInput } from '@/contexts/ChatInputContext';
 import {
   heroStaggerVariants,
   heroItemVariants,
+  heroInputVariants,
+  heroChipsVariants,
+  heroChipVariants,
   emblemPopVariants,
   chipHoverProps,
 } from '@/constants/animations';
@@ -46,56 +49,58 @@ function ChatHero({ chatId, chatInputNode }: ChatHeroProps) {
   };
 
   return (
-    <motion.div
-      key={chatId || 'new-chat-hero'}
-      initial="hidden"
-      animate="visible"
-      variants={heroStaggerVariants}
-      className="flex flex-col items-center justify-center text-center space-y-6 max-w-2xl mx-auto w-full px-2 py-4"
-    >
-      <motion.div variants={emblemPopVariants} className="group">
-        <StrataIcon className="w-14 h-14 transition-transform duration-300 group-hover:scale-105" />
-      </motion.div>
-
-      {/* Hero Greeting */}
-      <motion.h2
-        variants={heroItemVariants}
-        className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-text-bright font-display tracking-tight leading-tight max-w-2xl mx-auto"
-      >
-        {greetingText}
-        <span className="text-primary">{punctuation}</span>
-      </motion.h2>
-
-      {/* Chat Input Slot */}
-      {chatInputNode && (
-        <motion.div variants={heroItemVariants} className="w-full text-left pt-2">
-          {chatInputNode}
-        </motion.div>
-      )}
-
-      {/* Quick Action Suggestion Chips at the bottom */}
+    <MotionConfig reducedMotion="user">
       <motion.div
-        variants={heroItemVariants}
-        className="flex flex-wrap items-center justify-center gap-2 pt-1 max-w-xl"
+        key={chatId || 'new-chat-hero'}
+        initial="hidden"
+        animate="visible"
+        variants={heroStaggerVariants}
+        className="flex flex-col items-center justify-center text-center space-y-6 max-w-2xl mx-auto w-full px-2 py-4"
       >
-        {SUGGESTION_CHIPS.map((chip) => {
-          const Icon = chip.icon;
-          return (
-            <motion.button
-              key={chip.label}
-              variants={heroItemVariants}
-              {...chipHoverProps}
-              type="button"
-              onClick={() => handleChipClick(chip.prompt)}
-              className="group flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-raised/90 dark:bg-surface-elevated/90 hover:bg-surface-hover dark:hover:bg-surface-hover border border-edge-raised hover:border-primary/40 text-caption font-semibold text-text-secondary hover:text-text-bright shadow-button transition-colors duration-150 cursor-pointer"
-            >
-              <Icon className="w-3.5 h-3.5 text-primary transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6" />
-              <span>{chip.label}</span>
-            </motion.button>
-          );
-        })}
+        <motion.div variants={emblemPopVariants} className="group">
+          <StrataIcon className="w-14 h-14 transition-transform duration-300 group-hover:scale-105" />
+        </motion.div>
+
+        {/* Hero Greeting */}
+        <motion.h2
+          variants={heroItemVariants}
+          className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-text-bright font-display tracking-tight leading-tight max-w-2xl mx-auto"
+        >
+          {greetingText}
+          <span className="text-primary">{punctuation}</span>
+        </motion.h2>
+
+        {/* Chat Input Slot */}
+        {chatInputNode && (
+          <motion.div variants={heroInputVariants} className="w-full text-left pt-2">
+            {chatInputNode}
+          </motion.div>
+        )}
+
+        {/* Quick Action Suggestion Chips at the bottom */}
+        <motion.div
+          variants={heroChipsVariants}
+          className="flex flex-wrap items-center justify-center gap-2 pt-1 max-w-xl"
+        >
+          {SUGGESTION_CHIPS.map((chip) => {
+            const Icon = chip.icon;
+            return (
+              <motion.button
+                key={chip.label}
+                variants={heroChipVariants}
+                {...chipHoverProps}
+                type="button"
+                onClick={() => handleChipClick(chip.prompt)}
+                className="group flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-raised/90 dark:bg-surface-elevated/90 hover:bg-surface-hover dark:hover:bg-surface-hover border border-edge-raised hover:border-primary/40 text-caption font-semibold text-text-secondary hover:text-text-bright shadow-button transition-colors duration-150 cursor-pointer"
+              >
+                <Icon className="w-3.5 h-3.5 text-primary transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6" />
+                <span>{chip.label}</span>
+              </motion.button>
+            );
+          })}
+        </motion.div>
       </motion.div>
-    </motion.div>
+    </MotionConfig>
   );
 }
 
