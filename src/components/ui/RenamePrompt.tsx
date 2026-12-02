@@ -17,6 +17,8 @@ export interface RenamePromptProps {
   label: string;
   /** Pre-filled value when the prompt opens. */
   initialValue: string;
+  /** Optional placeholder shown in the empty text field. */
+  placeholder?: string;
   /** Validation error from the last save attempt. Hidden again once the user edits. */
   error: string | null;
   /** Label for the primary action button (default "Rename"). */
@@ -35,6 +37,7 @@ interface RenamePromptFormProps {
   title: string;
   label: string;
   initialValue: string;
+  placeholder?: string;
   error: string | null;
   confirmLabel: string;
   cancelLabel: string;
@@ -52,6 +55,7 @@ function RenamePromptForm({
   title,
   label,
   initialValue,
+  placeholder,
   error,
   confirmLabel,
   cancelLabel,
@@ -122,6 +126,7 @@ function RenamePromptForm({
           id={inputId}
           type="text"
           value={value}
+          placeholder={placeholder}
           onChange={(event) => {
             setValue(event.target.value);
             setIsDirty(true);
@@ -215,6 +220,7 @@ export default function RenamePrompt({
   title,
   label,
   initialValue,
+  placeholder,
   error,
   confirmLabel = 'Rename',
   cancelLabel = 'Cancel',
@@ -232,6 +238,7 @@ export default function RenamePrompt({
       title={title}
       label={label}
       initialValue={initialValue}
+      placeholder={placeholder}
       error={error}
       confirmLabel={confirmLabel}
       cancelLabel={cancelLabel}

@@ -11,26 +11,21 @@ import { downloadWorkspaceFile } from '@/lib/workspace/download';
 export interface UseWorkspaceEditorOptions {
   activeFile: WorkspaceFile | null;
   onUpdateFile: (file: WorkspaceFile) => void;
-  onCreateFile: (name: string, content?: string) => void;
   onDeleteFile: (fileId: string) => void;
   onSelectFile: (fileId: string) => void;
 }
 
 /**
- * Encapsulates all stateful editing, file creation, validation,
- * and view mode mechanics for the WorkspaceDrawer.
+ * Encapsulates stateful editing, deletion, and view-mode mechanics for the WorkspaceDrawer.
  */
 export function useWorkspaceEditor({
   activeFile,
   onUpdateFile,
-  onCreateFile,
   onDeleteFile,
   onSelectFile,
 }: UseWorkspaceEditorOptions) {
   const [isEditing, setIsEditing] = useState(false);
   const [contentValue, setContentValue] = useState(activeFile?.content || '');
-  const [isCreatingNew, setIsCreatingNew] = useState(false);
-  const [newFileName, setNewFileName] = useState('');
   const [fileToDelete, setFileToDelete] = useState<WorkspaceFile | null>(null);
   const [markdownViewMode, setMarkdownViewMode] = useState<'preview' | 'source'>('preview');
 
@@ -57,27 +52,6 @@ export function useWorkspaceEditor({
     });
     setIsEditing(false);
   }, [activeFile, contentValue, isFileOverLimit, onUpdateFile]);
-
-  const handleOpenCreateNew = useCallback(() => {
-    setIsEditing(false);
-    setIsCreatingNew(true);
-  }, []);
-
-  const handleCancelCreateNew = useCallback(() => {
-    setIsCreatingNew(false);
-  }, []);
-
-  const handleCreateNewFileSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      const trimmed = newFileName.trim();
-      if (!trimmed) return;
-      onCreateFile(trimmed, '');
-      setNewFileName('');
-      setIsCreatingNew(false);
-    },
-    [newFileName, onCreateFile],
-  );
 
   const handleSelectFile = useCallback(
     (fileId: string) => {
@@ -120,9 +94,6 @@ export function useWorkspaceEditor({
     isEditing,
     contentValue,
     setContentValue,
-    isCreatingNew,
-    newFileName,
-    setNewFileName,
     fileToDelete,
     markdownViewMode,
     setMarkdownViewMode,
@@ -133,9 +104,6 @@ export function useWorkspaceEditor({
     handleStartEditing,
     handleCancelEditing,
     handleSaveEdit,
-    handleOpenCreateNew,
-    handleCancelCreateNew,
-    handleCreateNewFileSubmit,
     handleSelectFile,
     handleRequestDelete,
     handleConfirmDelete,

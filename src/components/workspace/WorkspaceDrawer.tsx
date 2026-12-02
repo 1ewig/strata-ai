@@ -11,6 +11,7 @@ import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 import { useChatUI } from '@/contexts/ChatUIContext';
 import { useWorkspaceEditor } from '@/hooks/workspace/useWorkspaceEditor';
 import { useWorkspaceFileRename } from '@/hooks/workspace/useWorkspaceFileRename';
+import { useWorkspaceFileCreate } from '@/hooks/workspace/useWorkspaceFileCreate';
 import CodeViewer from './CodeViewer';
 import WorkspaceFileSelector from './WorkspaceFileSelector';
 import WorkspaceEditor from './WorkspaceEditor';
@@ -34,7 +35,7 @@ interface WorkspaceDrawerProps {
 /**
  * Slide-in drawer panel for viewing and editing workspace files.
  * Orchestrates file switching, markdown preview vs syntax-highlighted code viewing,
- * and inline file creation/editing via useWorkspaceEditor.
+ * and file creation/editing via overlay prompts and useWorkspaceEditor.
  */
 export default React.memo(function WorkspaceDrawer({
   isOpen: isOpenProp,
@@ -56,9 +57,6 @@ export default React.memo(function WorkspaceDrawer({
     isEditing,
     contentValue,
     setContentValue,
-    isCreatingNew,
-    newFileName,
-    setNewFileName,
     fileToDelete,
     markdownViewMode,
     setMarkdownViewMode,
@@ -69,9 +67,6 @@ export default React.memo(function WorkspaceDrawer({
     handleStartEditing,
     handleCancelEditing,
     handleSaveEdit,
-    handleOpenCreateNew,
-    handleCancelCreateNew,
-    handleCreateNewFileSubmit,
     handleSelectFile,
     handleRequestDelete,
     handleConfirmDelete,
@@ -81,13 +76,25 @@ export default React.memo(function WorkspaceDrawer({
   } = useWorkspaceEditor({
     activeFile,
     onUpdateFile,
-    onCreateFile,
     onDeleteFile,
     onSelectFile,
   });
 
   const { renamingFile, renameError, startRename, cancelRename, submitRename } =
     useWorkspaceFileRename({ files, onUpdateFile });
+  const { isCreating, createError, startCreate, cancelCreate, submitCreate } =
+    useWorkspaceFileCreate({ files, onCreateFile });
+
+  const handleOpenCreateNew = () => {
+    handleCancelEditing();
+    cancelRename();
+    startCreate();
+  };
+
+  const handleStartRename = (fileId: string) => {
+    cancelCreate();
+    startRename(fileId);
+  };
 
   const isCodeView = Boolean(
     activeFile && !isEditing && activeFile.content && (!isMarkdown || markdownViewMode === 'source')
@@ -122,7 +129,7 @@ export default React.memo(function WorkspaceDrawer({
                   activeFile={activeFile}
                   onSelectFile={handleSelectFile}
                   onCreateNewClick={handleOpenCreateNew}
-                  onStartRename={startRename}
+                  onStartRename={handleStartRename}
                 />
 
                 <div className="flex items-center gap-2 shrink-0">
@@ -185,26 +192,6 @@ export default React.memo(function WorkspaceDrawer({
                 </div>
               </div>
 
-              {/* Inline Create Form */}
-              {isCreatingNew && (
-                <form onSubmit={handleCreateNewFileSubmit} className="p-3 bg-surface-elevated border-b border-edge-raised flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={newFileName}
-                    onChange={(e) => setNewFileName(e.target.value)}
-                    placeholder="e.g. index.html, app.ts, styles.css, document.md"
-                    className="flex-1 bg-surface-base border border-edge-raised rounded-lg px-3 py-1.5 text-label text-text-primary focus:outline-none focus:border-primary"
-                    autoFocus
-                  />
-                  <button type="submit" className="text-label font-semibold bg-primary hover:bg-primary-hover active:scale-95 text-surface px-3.5 py-1.5 rounded-lg transition-all duration-150 shadow-button cursor-pointer">
-                    Create
-                  </button>
-                  <button type="button" onClick={handleCancelCreateNew} className="text-label text-text-muted hover:text-text-primary active:scale-95 px-2.5 py-1.5 rounded-lg transition-all duration-150 cursor-pointer">
-                    Cancel
-                  </button>
-                </form>
-              )}
-
               {/* Drawer Content Body */}
               <div
                 className={`flex-1 overflow-y-auto overscroll-y-contain [transform:translateZ(0)] ${
@@ -264,6 +251,19 @@ export default React.memo(function WorkspaceDrawer({
           if (renamingFile) submitRename(renamingFile.id, name);
         }}
         onCancel={cancelRename}
+      />
+
+      <RenamePrompt
+        isOpen={isCreating}
+        title="Create File"
+        label="File name"
+        initialValue=""
+        placeholder="e.g. index.html, app.ts, styles.css"
+        confirmLabel="Create"
+        error={createError}
+        onSubmit={submitCreate}
+        onCancel={cancelCreate}
+        selectOnOpen={false}
       />
 
       <ConfirmDialog

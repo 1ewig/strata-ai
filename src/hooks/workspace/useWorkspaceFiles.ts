@@ -11,6 +11,7 @@ import { WorkspaceFile } from '@/lib/db/schemas';
 import { generateId } from '@/lib/id';
 import { MAX_FILE_CHARS, MAX_FILES_PER_WORKSPACE } from '@/lib/limits';
 import { detectLanguage } from '@/lib/code/languages';
+import { resolveCreatedFileName } from '@/lib/workspace/file-name';
 
 /**
  * Owns the workspace files (markdown/text scratch files) for a chat session.
@@ -49,8 +50,8 @@ export function useWorkspaceFiles(chatId: string, currentConv?: Conversation) {
     if (files.length >= MAX_FILES_PER_WORKSPACE) return;
     const safeContent = content.length > MAX_FILE_CHARS ? content.slice(0, MAX_FILE_CHARS) : content;
     const now = new Date().toISOString();
-    const hasExtension = name.includes('.') || name.toLowerCase() === 'dockerfile';
-    const finalName = hasExtension ? name : `${name}.md`;
+    const finalName = resolveCreatedFileName(name);
+    if (!finalName) return;
     const detectedLang = detectLanguage(finalName);
 
     const newFile: WorkspaceFile = {
