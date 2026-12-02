@@ -80,7 +80,7 @@ export default React.memo(function WorkspaceDrawerFooter({
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center gap-1.5 text-label font-medium text-text-muted hover:text-text-primary bg-surface-elevated hover:bg-surface-hover border border-edge-raised hover:border-edge-hover active:scale-95 px-3.5 py-1.5 rounded-xl shadow-button transition-all duration-150 cursor-pointer"
+            className="flex items-center justify-center px-2.5 py-1 rounded-lg bg-surface-hover/70 text-text-secondary hover:bg-surface-hover hover:text-text-bright sm:px-2.5 sm:py-1.5 sm:bg-transparent sm:hover:bg-surface-hover/60 sm:text-text-muted sm:hover:text-text-primary text-label font-medium active:scale-95 transition-all duration-150 cursor-pointer"
             title="Close drawer"
           >
             <span>Close</span>
