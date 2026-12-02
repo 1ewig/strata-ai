@@ -99,7 +99,7 @@ export default function AccountMenu({
       <div className="relative w-full" ref={containerRef}>
         {/* Mobile: bottom sheet / Desktop: floating dropup menu */}
         {isMobile ? (
-          <BottomSheet isOpen={isOpen} onClose={closeMenu} ariaLabel="Account & settings">
+          <BottomSheet isOpen={isOpen} onClose={closeMenu} ariaLabel="Account & settings" title="Account">
             <div className="px-1 pb-1">{renderPanel(true)}</div>
           </BottomSheet>
         ) : (

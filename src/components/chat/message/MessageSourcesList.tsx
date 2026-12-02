@@ -20,15 +20,16 @@ export default function MessageSourcesList({
   sources,
   touch = false,
 }: MessageSourcesListProps) {
-  const count = sources.length;
   const rowPadding = touch ? 'p-3' : 'p-1.5';
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-1.5 px-1.5 py-0.5 text-micro font-mono text-text-muted uppercase tracking-wider border-b border-edge-default/60 pb-1.5">
-        <Globe className="w-3.5 h-3.5 text-info" />
-        <span className="text-text-secondary font-medium">Web Sources ({count})</span>
-      </div>
+      {!touch && (
+        <div className="flex items-center gap-1.5 px-1.5 py-0.5 text-micro font-mono text-text-muted uppercase tracking-wider border-b border-edge-default/60 pb-1.5">
+          <Globe className="w-3.5 h-3.5 text-info" />
+          <span className="text-text-secondary font-medium">Web Sources ({sources.length})</span>
+        </div>
+      )}
 
       <div
         className={

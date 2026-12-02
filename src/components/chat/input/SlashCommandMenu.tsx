@@ -46,9 +46,11 @@ function SlashCommandList({
 }: Omit<SlashCommandMenuProps, 'isOpen' | 'onDismiss'> & { touch: boolean }) {
   return (
     <>
-      <div className="text-micro font-semibold uppercase tracking-wider text-text-muted px-2.5 py-1.5">
-        Commands
-      </div>
+      {!touch && (
+        <div className="text-micro font-semibold uppercase tracking-wider text-text-muted px-2.5 py-1.5">
+          Commands
+        </div>
+      )}
       <div className="flex flex-col gap-0.5">
         {commands.map((cmd, idx) => {
           const Icon = cmd.icon;
@@ -109,6 +111,7 @@ function SlashCommandMenu({
         isOpen={isVisible}
         onClose={onDismiss}
         ariaLabel="Slash commands"
+        title="Commands"
         autoFocus={false}
       >
         <SlashCommandList

@@ -80,7 +80,7 @@ export function MessageSourcesButton({
       </button>
 
       {isMobile ? (
-        <BottomSheet isOpen={isOpen} onClose={() => setIsOpen(false)} ariaLabel="Web sources">
+        <BottomSheet isOpen={isOpen} onClose={() => setIsOpen(false)} ariaLabel="Web sources" title="Sources">
           <MessageSourcesList sources={sources} touch />
         </BottomSheet>
       ) : (

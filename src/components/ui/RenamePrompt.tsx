@@ -92,11 +92,7 @@ function RenamePromptForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      {isSheet ? (
-        <h3 id={titleId} className="px-1 pt-1 text-subheading font-display font-bold text-text-bright">
-          {title}
-        </h3>
-      ) : (
+      {isSheet ? null : (
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-primary-soft text-primary border border-primary/30">
@@ -117,7 +113,7 @@ function RenamePromptForm({
         </div>
       )}
 
-      <div className={isSheet ? 'mt-4 px-1' : 'mt-4'}>
+      <div className={isSheet ? 'px-1' : 'mt-4'}>
         <label htmlFor={inputId} className="block text-label font-medium text-text-secondary">
           {label}
         </label>
@@ -248,7 +244,7 @@ export default function RenamePrompt({
 
   if (isMobile) {
     return (
-      <BottomSheet isOpen={isOpen} onClose={onCancel} ariaLabel={title} autoFocus={false}>
+      <BottomSheet isOpen={isOpen} onClose={onCancel} ariaLabel={title} title={title} autoFocus={false}>
         <div className="px-1 pb-1">{form}</div>
       </BottomSheet>
     );

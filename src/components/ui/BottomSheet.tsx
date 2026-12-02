@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AnimatePresence,
@@ -25,6 +25,8 @@ export interface BottomSheetProps {
   onClose: () => void;
   /** Accessible name announced for the dialog. */
   ariaLabel: string;
+  /** Centered title under the grab handle. Defaults to `ariaLabel`. */
+  title?: string;
   /**
    * Move focus into the sheet when it opens (default true). Disable for sheets that
    * accompany a focused text field, such as autocomplete menus.
@@ -36,7 +38,14 @@ export interface BottomSheetProps {
 interface SheetLayerProps extends Omit<BottomSheetProps, 'isOpen'> {}
 
 /** Mounted only while open so scroll lock, key handling, and viewport tracking are scoped to it. */
-function SheetLayer({ onClose, ariaLabel, autoFocus = true, children }: SheetLayerProps) {
+function SheetLayer({
+  onClose,
+  ariaLabel,
+  title = ariaLabel,
+  autoFocus = true,
+  children,
+}: SheetLayerProps) {
+  const headingId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const dragControls = useDragControls();
   const keyboardInset = useKeyboardInset();
@@ -81,7 +90,7 @@ function SheetLayer({ onClose, ariaLabel, autoFocus = true, children }: SheetLay
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label={ariaLabel}
+        aria-labelledby={headingId}
         tabIndex={-1}
         variants={sheetPanelVariants}
         initial="hidden"
@@ -93,12 +102,20 @@ function SheetLayer({ onClose, ariaLabel, autoFocus = true, children }: SheetLay
         style={{ bottom: keyboardInset }}
         className="absolute inset-x-0 flex max-h-[85dvh] flex-col rounded-t-2xl border-t border-edge-raised bg-surface-raised shadow-card-lg outline-none"
       >
-        {/* Grab handle: the only drag origin, so content scrolling never starts a dismiss. */}
-        <div
-          className="flex shrink-0 cursor-grab touch-none justify-center pt-3 pb-2 active:cursor-grabbing"
-          onPointerDown={(event) => dragControls.start(event)}
-        >
-          <span className="h-1 w-10 rounded-full bg-edge-hover" />
+        <div className="flex shrink-0 flex-col">
+          {/* Grab handle: the only drag origin, so content scrolling never starts a dismiss. */}
+          <div
+            className="flex cursor-grab touch-none justify-center pt-3 pb-2 active:cursor-grabbing"
+            onPointerDown={(event) => dragControls.start(event)}
+          >
+            <span className="h-1 w-10 rounded-full bg-edge-hover" />
+          </div>
+          <h2
+            id={headingId}
+            className="px-4 pb-2.5 text-center text-label font-semibold text-text-primary tracking-tight"
+          >
+            {title}
+          </h2>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -111,8 +128,8 @@ function SheetLayer({ onClose, ariaLabel, autoFocus = true, children }: SheetLay
 
 /**
  * Mobile bottom sheet rendered into `document.body` (escaping transformed ancestors).
- * Slides up over a scrim, lifts above the on-screen keyboard, and dismisses by
- * backdrop tap, Escape, or dragging the handle down.
+ * Slides up over a scrim with a centered title under the grab handle, lifts above
+ * the on-screen keyboard, and dismisses by backdrop tap, Escape, or dragging the handle down.
  */
 export default function BottomSheet({ isOpen, ...layerProps }: BottomSheetProps) {
   const isHydrated = useHydrated();

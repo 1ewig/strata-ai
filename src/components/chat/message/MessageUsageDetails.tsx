@@ -143,10 +143,12 @@ export default function MessageUsageDetails({
 
   return (
     <div className={touch ? 'space-y-4' : 'space-y-3'}>
-      <div className="flex items-center gap-1.5 px-0.5 text-micro font-mono text-text-muted uppercase tracking-wider border-b border-edge-default/60 pb-1.5">
-        <Gauge className="w-3.5 h-3.5" />
-        <span className="text-text-secondary font-medium">Usage</span>
-      </div>
+      {!touch && (
+        <div className="flex items-center gap-1.5 px-0.5 text-micro font-mono text-text-muted uppercase tracking-wider border-b border-edge-default/60 pb-1.5">
+          <Gauge className="w-3.5 h-3.5" />
+          <span className="text-text-secondary font-medium">Usage</span>
+        </div>
+      )}
 
       {contextMetrics && <OccupancySection metrics={contextMetrics} />}
       {messageStats && <ReplySection stats={messageStats} />}

@@ -86,7 +86,7 @@ function MessageUsageButton({
       </button>
 
       {isMobile ? (
-        <BottomSheet isOpen={isOpen} onClose={() => setIsOpen(false)} ariaLabel="Usage">
+        <BottomSheet isOpen={isOpen} onClose={() => setIsOpen(false)} ariaLabel="Usage" title="Usage">
           <div className="px-1 pb-2 text-caption text-text-primary font-sans">
             <MessageUsageDetails
               messageStats={messageStats}
