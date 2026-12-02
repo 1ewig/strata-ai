@@ -19,7 +19,7 @@ export interface ChatHeroProps {
 
 /**
  * Empty-state hero presentation shown on new/empty conversations:
- * brand icon with ambient glow, impactful single-row headline,
+ * brand icon, impactful single-row headline,
  * centered chat input slot, and suggestion chips anchored below.
  */
 function ChatHero({ chatId, chatInputNode }: ChatHeroProps) {
@@ -53,10 +53,8 @@ function ChatHero({ chatId, chatInputNode }: ChatHeroProps) {
       variants={heroStaggerVariants}
       className="flex flex-col items-center justify-center text-center space-y-6 max-w-2xl mx-auto w-full px-2 py-4"
     >
-      {/* Brand Icon matching Sidebar with spring pop and ambient glow */}
-      <motion.div variants={emblemPopVariants} className="relative group">
+      <motion.div variants={emblemPopVariants} className="group">
         <StrataIcon className="w-14 h-14 transition-transform duration-300 group-hover:scale-105" />
-        <div className="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-primary/25 to-secondary/25 blur-md -z-10 animate-pulse" />
       </motion.div>
 
       {/* Hero Greeting */}
