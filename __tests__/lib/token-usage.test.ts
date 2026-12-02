@@ -2,12 +2,15 @@ import { describe, it, expect } from "bun:test";
 import {
   calculateTokenCost,
   calculateTokenMetrics,
+  getMessageTokenStats,
   formatCost,
   formatTokens,
   formatContextWindow,
+  type ChatMetadata,
 } from "@/lib/ai/token-usage";
 
 type TestMessage = { role?: string; metadata?: any };
+const meta = (value: Record<string, unknown>): ChatMetadata => value as ChatMetadata;
 
 const USAGE = { inputTokens: 1000, outputTokens: 200, totalTokens: 1200 };
 
@@ -235,5 +238,104 @@ describe("calculateTokenMetrics", () => {
     expect(metrics!.modelBreakdowns[1].apiTokens).toBe(121500);
     expect(metrics!.modelBreakdowns[1].outputTokens).toBe(1500);
     expect(metrics!.modelBreakdowns[1].modelLabel).toBe("Gemini 3.1 Flash Lite");
+  });
+});
+
+describe("getMessageTokenStats", () => {
+  it("returns null when metadata or usage is missing or zero", () => {
+    expect(getMessageTokenStats(undefined)).toBeNull();
+    expect(getMessageTokenStats({})).toBeNull();
+    expect(
+      getMessageTokenStats(meta({ usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 } })),
+    ).toBeNull();
+  });
+
+  it("extracts single-step turn usage, model label, and cost", () => {
+    const stats = getMessageTokenStats(
+      meta({
+        usage: USAGE,
+        modelId: "gemini-3.5-flash-lite",
+      }),
+    );
+
+    expect(stats).toEqual({
+      modelId: "gemini-3.5-flash-lite",
+      modelLabel: "Gemini 3.5 Flash Lite",
+      inputTokens: 1000,
+      outputTokens: 200,
+      totalTokens: 1200,
+      stepInputTokens: 1000,
+      stepOutputTokens: 200,
+      stepTotalTokens: 1200,
+      hasMultiStepOverhead: false,
+      cost: calculateTokenCost("gemini-3.5-flash-lite", 1000, 200),
+      isCompactedSummary: false,
+    });
+  });
+
+  it("captures multi-step overhead and bills cost on stepTotalUsage", () => {
+    const stats = getMessageTokenStats(
+      meta({
+        usage: { inputTokens: 500, outputTokens: 100, totalTokens: 600 },
+        stepTotalUsage: { inputTokens: 2000, outputTokens: 300, totalTokens: 2300 },
+        modelId: "gemini-3.1-flash-lite",
+      }),
+    );
+
+    expect(stats).not.toBeNull();
+    expect(stats!.totalTokens).toBe(600);
+    expect(stats!.stepInputTokens).toBe(2000);
+    expect(stats!.stepOutputTokens).toBe(300);
+    expect(stats!.stepTotalTokens).toBe(2300);
+    expect(stats!.hasMultiStepOverhead).toBe(true);
+    expect(stats!.cost).toBeCloseTo(
+      calculateTokenCost("gemini-3.1-flash-lite", 2000, 300),
+    );
+  });
+
+  it("computes stepTotalTokens from partial stepTotalUsage when totalTokens is omitted", () => {
+    const stats = getMessageTokenStats(
+      meta({
+        usage: { inputTokens: 500, outputTokens: 100, totalTokens: 600 },
+        stepTotalUsage: { inputTokens: 2000 },
+        modelId: "gemini-3.5-flash-lite",
+      }),
+    );
+
+    expect(stats!.stepTotalTokens).toBe(2100);
+    expect(stats!.hasMultiStepOverhead).toBe(true);
+  });
+
+  it("falls back to default model id and preserves unknown model labels", () => {
+    const defaultStats = getMessageTokenStats(meta({ usage: USAGE }));
+    expect(defaultStats!.modelId).toBe("gemini-3.5-flash-lite");
+    expect(defaultStats!.modelLabel).toBe("Gemini 3.5 Flash Lite");
+
+    const customStats = getMessageTokenStats(
+      meta({
+        usage: USAGE,
+        modelId: "custom/experimental-model",
+      }),
+    );
+    expect(customStats!.modelLabel).toBe("custom/experimental-model");
+  });
+
+  it("flags successful compaction summaries and ignores failed ones", () => {
+    const compacted = getMessageTokenStats(
+      meta({
+        usage: USAGE,
+        isCompactedSummary: true,
+      }),
+    );
+    expect(compacted!.isCompactedSummary).toBe(true);
+
+    const failedCompaction = getMessageTokenStats(
+      meta({
+        usage: USAGE,
+        isCompactedSummary: true,
+        isCompactionFailed: true,
+      }),
+    );
+    expect(failedCompaction!.isCompactedSummary).toBe(false);
   });
 });
