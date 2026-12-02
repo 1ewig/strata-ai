@@ -65,7 +65,7 @@ function SheetLayer({ onClose, ariaLabel, autoFocus = true, children }: SheetLay
   };
 
   return (
-    <div className="fixed inset-0 z-[100]">
+    <div data-bottom-sheet="true" className="fixed inset-0 z-[100]">
       <motion.div
         key="bottom-sheet-backdrop"
         variants={sheetBackdropVariants}

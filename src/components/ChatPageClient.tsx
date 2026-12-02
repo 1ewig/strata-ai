@@ -196,6 +196,8 @@ export default function ChatPageClient({ chatId }: ChatPageClientProps) {
                       <MessageList
                         messages={displayMessages}
                         isLoading={isLoading}
+                        model={model}
+                        tokenUsage={tokenUsage}
                         messagesEndRef={messagesEndRef}
                         onOpenFile={handleOpenFile}
                       />

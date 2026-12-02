@@ -1,7 +1,13 @@
 'use client';
 
 import React from 'react';
-import type { ChatMessage, ChatMetadata } from '@/lib/ai/token-usage';
+import {
+  getMessageTokenStats,
+  type ChatMessage,
+  type ChatMetadata,
+  type ConversationTokenMetrics,
+} from '@/lib/ai/token-usage';
+import { useContextWindowMetrics } from '@/hooks/chat/useContextWindowMetrics';
 import { StrataIcon } from '@/components/ui/strata-icon';
 import ToolCallCard from './ToolCallCard';
 import ThoughtAccordion from './ThoughtAccordion';
@@ -12,6 +18,7 @@ import MarkdownRenderer from '@/components/ui/MarkdownRenderer';
 import type { Segment } from '@/agent/client/segments';
 import { useBubbleActionMenu } from '@/hooks/chat/useBubbleActionMenu';
 import MessageSourcesButton from './MessageSourcesButton';
+import MessageUsageButton from './MessageUsageButton';
 import NarrationText from './NarrationText';
 import FileActivityCard from './FileActivityCard';
 import { collectFileActivity } from '@/agent/client/file-activity';
@@ -21,6 +28,10 @@ export interface AssistantMessageItemProps {
   message: ChatMessage;
   segments: Segment[];
   isStreaming?: boolean;
+  /** Active conversation model id (passed only on the latest assistant message). */
+  activeModel?: string;
+  /** Conversation-level token metrics (passed only on the latest assistant message). */
+  conversationTokenUsage?: ConversationTokenMetrics | null;
   onOpenFile?: (fileId: string) => void;
 }
 
@@ -32,6 +43,8 @@ function AssistantMessageItem({
   message,
   segments,
   isStreaming = false,
+  activeModel,
+  conversationTokenUsage,
   onOpenFile,
 }: AssistantMessageItemProps) {
   const {
@@ -48,7 +61,17 @@ function AssistantMessageItem({
     return collectFileActivity(message);
   }, [message]);
 
+  const messageStats = React.useMemo(() => {
+    return getMessageTokenStats(message.metadata as ChatMetadata | undefined);
+  }, [message.metadata]);
+
+  const resolvedContextMetrics = useContextWindowMetrics(activeModel, conversationTokenUsage);
+  const contextMetrics = conversationTokenUsage ? resolvedContextMetrics : null;
+
   const hasTextSegment = segments.some((seg) => seg.type === 'text');
+  const lastSegment = segments[segments.length - 1];
+  const hasTextFooter = lastSegment?.type === 'text' && Boolean(lastSegment.content);
+  const hasUsageData = Boolean(messageStats || contextMetrics);
   // Claude-style placement: rows sit between the final response and its action
   // bar when the turn ends with text; otherwise they trail the segments.
   const inlineActivity =
@@ -59,6 +82,15 @@ function AssistantMessageItem({
     fileActivity.length > 0 && !hasTextSegment ? (
       <FileActivityCard activity={fileActivity} onOpenFile={onOpenFile} />
     ) : null;
+
+  const renderUsageButton = (key: string) => (
+    <MessageUsageButton
+      messageStats={messageStats}
+      contextMetrics={contextMetrics}
+      isOpen={openMenuKey === key}
+      onOpenChange={(open) => setOpenMenuKey(open ? key : null)}
+    />
+  );
 
   return (
     <div
@@ -139,6 +171,7 @@ function AssistantMessageItem({
                     {sources.length > 0 && (
                       <MessageSourcesButton sources={sources} />
                     )}
+                    {hasUsageData && renderUsageButton(`${seg.key}:usage`)}
                   </div>
                 )}
               </div>
@@ -149,6 +182,13 @@ function AssistantMessageItem({
         })}
 
         {trailingActivity}
+
+        {!isStreaming && !hasTextFooter && (hasUsageData || sources.length > 0) && (
+          <div className="flex items-center justify-start gap-1 pt-1 pb-0.5">
+            {sources.length > 0 && <MessageSourcesButton sources={sources} />}
+            {hasUsageData && renderUsageButton('usage')}
+          </div>
+        )}
 
         {isStreaming && <InferenceTimer />}
       </div>
